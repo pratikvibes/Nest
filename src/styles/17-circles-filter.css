@@ -1,0 +1,64 @@
+/* =====================================================================
+   All photos: circles panel (All pill · People · Other · pencil)
+   ===================================================================== */
+.cf-dot { flex: none; display: inline-block; width: 11px; height: 11px; margin: 0 2px; border-radius: 50%; background: var(--c, var(--terra)); }
+.cf-dot.all { background: var(--text); }
+.cf-av { flex: none; box-sizing: border-box; display: grid; place-items: center; width: 30px; height: 30px; padding: 2px; border-radius: 50%; background: var(--g, var(--c)); overflow: hidden; }
+.cf-av img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.cf-btn .cf-av { width: 24px; height: 24px; margin-left: -3px; }
+
+.cf-panel {
+  position: absolute; z-index: 45; top: calc(100% + 8px); left: 0; width: min(360px, calc(100vw - 24px)); max-height: min(72vh, 560px); overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 6px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow-lg);
+  transform-origin: top left; animation: dd-in 0.16s var(--ease, ease-out);
+}
+[data-theme='dark'] .cf-panel { background: #121212; border-color: rgba(255, 255, 255, 0.1); }
+
+.cf-chip {
+  display: flex; align-items: center; gap: 10px; min-width: 0; width: 100%; padding: 9px 12px 9px 10px; border: 1px solid var(--line); border-radius: 14px;
+  background: var(--surface-2); color: var(--text); font: inherit; font-size: 14px; font-weight: 700; text-align: left; cursor: pointer; transition: background-color 0.15s, border-color 0.15s;
+}
+.cf-chip:hover { background: var(--surface-3); }
+.cf-chip.on { border-color: var(--text); background: var(--surface-3); box-shadow: 0 0 0 1px var(--text) inset; }
+[data-theme='dark'] .cf-chip { background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.08); }
+[data-theme='dark'] .cf-chip:hover { background: rgba(255, 255, 255, 0.1); }
+[data-theme='dark'] .cf-chip.on { background: rgba(255, 255, 255, 0.12); border-color: #fff; box-shadow: 0 0 0 1px #fff inset; }
+.cf-nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cf-chip b { flex: none; display: grid; place-items: center; min-width: 26px; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--bg, var(--surface)); color: var(--muted); font-size: 12px; font-weight: 800; }
+[data-theme='dark'] .cf-chip b { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.cf-chip.on b { background: var(--text); color: var(--bg, var(--surface)); }
+[data-theme='dark'] .cf-chip.on b { background: #fff; color: #000; }
+.cf-all { padding-left: 14px; }
+
+.cf-sec { margin-top: 6px; }
+.cf-grp { display: flex; align-items: center; gap: 8px; margin: 4px 4px 8px; color: var(--muted); font-family: var(--font-body), sans-serif; font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
+.cf-grp em { display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--surface-2); font-style: normal; font-size: 10.5px; letter-spacing: 0; }
+[data-theme='dark'] .cf-grp em { background: rgba(255, 255, 255, 0.1); }
+.cf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.cf-foot { display: flex; justify-content: flex-end; margin-top: 4px; }
+.cf-edit { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--surface-2); color: var(--text); cursor: pointer; }
+.cf-edit:hover { background: var(--surface-3); }
+
+/* phone: bottom sheet */
+.cf-layer { position: fixed; inset: 0; z-index: 90; }
+.cf-scrim { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: rgba(0, 0, 0, 0.45); animation: fade-in 0.18s ease-out; cursor: default; }
+.cf-panel.is-sheet {
+  position: absolute; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 82dvh; padding: 8px 14px calc(16px + env(safe-area-inset-bottom));
+  border: 0; border-radius: 24px 24px 0 0; animation: sheet-in 0.28s var(--ease, ease-out);
+}
+.cf-grab { align-self: center; flex: none; width: 40px; height: 4px; margin: 4px 0 8px; border-radius: 999px; background: var(--line-strong); }
+@media (prefers-reduced-motion: reduce) { .cf-panel, .cf-scrim { animation: none !important; } }
+
+/* PC dropdown: a compact panel (the phone bottom sheet keeps its roomy size) */
+.cf-panel:not(.is-sheet) { width: min(264px, calc(100vw - 24px)); max-height: min(60vh, 420px); gap: 3px; padding: 8px; border-radius: 16px; }
+.cf-panel:not(.is-sheet) .cf-chip { gap: 7px; padding: 5px 8px 5px 7px; border-radius: 10px; font-size: 12.5px; }
+.cf-panel:not(.is-sheet) .cf-all { padding-left: 10px; }
+.cf-panel:not(.is-sheet) .cf-chip b { min-width: 22px; height: 18px; padding: 0 6px; font-size: 10.5px; }
+.cf-panel:not(.is-sheet) .cf-av { width: 22px; height: 22px; padding: 1.5px; }
+.cf-panel:not(.is-sheet) .cf-dot { width: 9px; height: 9px; }
+.cf-panel:not(.is-sheet) .cf-sec { margin-top: 2px; }
+.cf-panel:not(.is-sheet) .cf-grp { gap: 6px; margin: 2px 3px 5px; font-size: 9.5px; }
+.cf-panel:not(.is-sheet) .cf-grp em { min-width: 15px; height: 15px; font-size: 9.5px; }
+.cf-panel:not(.is-sheet) .cf-grid { gap: 5px; }
+.cf-panel:not(.is-sheet) .cf-foot { margin-top: 2px; }
+.cf-panel:not(.is-sheet) .cf-edit { width: 28px; height: 28px; }

@@ -1,0 +1,486 @@
+/* =====================================================================
+   Favourites (hearts on photos, stars on events), search, shift-click range select, "On this day" card, zip buttons.
+   Loaded last on purpose: it only adds to what the earlier files define.
+   ===================================================================== */
+
+/* ---------- icons that fill when switched on ---------- */
+.icon.is-filled { fill: currentColor; }
+
+/* ---------- heart on a photo ---------- */
+.fav-heart {
+  display: inline-grid; place-items: center; flex: none; padding: 0; border: 0; cursor: pointer; font: inherit;
+  color: #111; background: rgba(255, 255, 255, 0.94); box-shadow: 0 1px 6px rgba(0, 0, 0, 0.28); backdrop-filter: blur(6px);
+  transition: opacity 0.18s, transform 0.18s var(--ease), background-color 0.18s, color 0.18s;
+}
+.fav-heart:hover { transform: scale(1.1); }
+.fav-heart:focus-visible { outline: 2px solid var(--terra); outline-offset: 2px; }
+.fav-heart.on { color: #ef4444; }
+.fav-heart.on .icon { filter: drop-shadow(0 0 0 transparent); }
+@keyframes fav-pop { 0% { transform: scale(0.7); } 55% { transform: scale(1.28); } 100% { transform: scale(1); } }
+.fav-heart.on .icon, .fav-star.on .icon { animation: fav-pop 0.32s var(--ease); }
+
+/* on a tile: top-right corner; shown on hover, always when it is a favourite, always on touch screens */
+.fav-heart.on-tile, .fav-heart.on-lobby { position: absolute; z-index: 3; width: 30px; height: 30px; border-radius: 50%; opacity: 0; transform: scale(0.9); }
+.fav-heart.on-tile { top: 7px; right: 7px; }
+.tile:hover .fav-heart.on-tile, .ap-cell:hover .fav-heart.on-tile, .fav-heart.on-tile:focus-visible,
+.tile:focus-visible .fav-heart.on-tile, .ap-cell:focus-visible .fav-heart.on-tile, .fav-heart.on-tile.on { opacity: 1; transform: scale(1); }
+.fav-heart.on-tile:hover { transform: scale(1.1); }
+.fav-heart.on-lobby { top: 6px; left: 6px; }
+.lobby-tile:hover .fav-heart.on-lobby, .fav-heart.on-lobby:focus-visible, .fav-heart.on-lobby.on { opacity: 1; transform: scale(1); }
+@media (hover: none) { .fav-heart.on-tile, .fav-heart.on-lobby { opacity: 1; transform: scale(1); width: 28px; height: 28px; } .fav-heart.on-tile:not(.on), .fav-heart.on-lobby:not(.on) { opacity: 0; pointer-events: none; } } /* phone: the empty heart stays hidden; only a favourite shows its heart (hold a photo for the menu) */
+.ap-month-grid .fav-heart.on-tile { width: 26px; height: 26px; top: 5px; right: 5px; }
+.ap-month-grid .fav-heart.on-tile .icon { width: 14px; height: 14px; }
+
+/* in the photo viewer */
+.lb-bar-r { display: flex; align-items: center; gap: 6px; }
+.fav-heart.lb-heart { width: 40px; height: 40px; border-radius: 50%; background: var(--surface-2); color: var(--text); box-shadow: none; }
+.fav-heart.lb-heart:hover { background: var(--surface-3); }
+.fav-heart.lb-heart.on { color: #ef4444; }
+[data-theme='dark'] .fav-heart.lb-heart { background: rgba(255, 255, 255, 0.08); }
+[data-theme='dark'] .fav-heart.lb-heart:hover { background: rgba(255, 255, 255, 0.15); }
+/* text version (viewer side panel) */
+.fav-heart.btn, .fav-star.btn { box-shadow: none; backdrop-filter: none; gap: 8px; align-items: center; justify-content: center; display: inline-flex; }
+.fav-heart.btn { color: var(--text); background: transparent; }
+.fav-heart.btn.on { color: #ef4444; }
+.fav-heart.btn.on span { color: var(--text); }
+.fav-heart.btn:hover { transform: none; }
+
+/* ---------- star on an event / random day ---------- */
+.fav-star {
+  display: inline-grid; place-items: center; flex: none; padding: 0; border: 0; cursor: pointer; font: inherit;
+  color: #111; background: rgba(255, 255, 255, 0.94); box-shadow: 0 1px 6px rgba(0, 0, 0, 0.28); backdrop-filter: blur(6px);
+  transition: opacity 0.18s, transform 0.18s var(--ease), background-color 0.18s, color 0.18s;
+}
+.fav-star:hover { transform: scale(1.1); }
+.fav-star:focus-visible { outline: 2px solid var(--terra); outline-offset: 2px; }
+.fav-star.on { color: #e7a100; }
+.fav-star.btn { color: var(--text); background: transparent; box-shadow: none; backdrop-filter: none; display: inline-flex; gap: 8px; }
+.fav-star.btn:hover { transform: none; }
+.fav-star.btn.on { color: #e7a100; }
+.fav-star.btn.on span { color: var(--text); }
+.album-actions .fav-star.btn, .album-actions .fav-heart.btn { min-height: 46px; }
+
+/* Events page card: the star hangs on the card's top-left corner (outside the picture, so it never covers the date tab or a photo) */
+.fav-star.on-ecard { position: absolute; z-index: 5; top: -9px; left: -9px; width: 30px; height: 30px; border-radius: 50%; opacity: 0; transform: scale(0.9); }
+.ecard:hover .fav-star.on-ecard, .fav-star.on-ecard:focus-visible, .fav-star.on-ecard.on { opacity: 1; transform: scale(1); }
+.fav-star.on-ecard:hover { transform: scale(1.1); }
+@media (hover: none) { .fav-star.on-ecard { opacity: 1; transform: scale(1); } .fav-star.on-ecard:not(.on) { opacity: 0; pointer-events: none; } } /* phone: an unstarred star stays hidden */
+
+/* Event page: top-left of the cover card */
+.album-cover { position: relative; }
+.fav-star.on-cover { position: absolute; z-index: 3; top: 16px; left: 16px; width: 36px; height: 36px; border-radius: 50%; }
+
+/* Timeline card: top-right (on a phone the Event / Random tag moves in beside it) */
+.fav-star.on-tl { position: absolute; z-index: 4; top: 10px; right: 10px; width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); color: var(--muted); box-shadow: none; backdrop-filter: none; }
+.fav-star.on-tl:hover { background: var(--surface-3); color: var(--text); }
+.fav-star.on-tl.on { color: #e7a100; background: color-mix(in srgb, #e7a100 16%, var(--surface)); }
+[data-theme='dark'] .fav-star.on-tl { background: rgba(255, 255, 255, 0.07); }
+[data-theme='dark'] .fav-star.on-tl.on { background: rgba(231, 161, 0, 0.18); }
+.tl-sec.narrow .tl-kind { right: 50px; }
+.tl-sec.narrow .tl-head { padding-right: 132px; }
+.tl-sec:not(.narrow) .tl-head.pc { padding-right: 40px; }
+
+/* ---------- search box ---------- */
+.searchbox {
+  position: relative; display: flex; align-items: center; gap: 8px; flex: 1 1 280px; min-width: 200px; max-width: 420px; min-height: 38px; padding: 0 10px 0 12px;
+  border-radius: 12px; background: #f0f0f0; color: var(--muted); cursor: text; transition: background-color 0.16s, box-shadow 0.16s;
+}
+.searchbox:hover { background: #e2e2e2; }
+.searchbox:focus-within { background: var(--surface); box-shadow: 0 0 0 1.5px var(--text); color: var(--text); }
+.searchbox input { flex: 1; min-width: 0; height: 36px; padding: 0; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; font-size: 14px; font-weight: 500; }
+.searchbox input::placeholder { color: var(--muted); opacity: 0.9; }
+.searchbox input::-webkit-search-cancel-button, .searchbox input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+.searchbox-x { display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: var(--surface-3); color: var(--text); cursor: pointer; }
+.searchbox-x:hover { background: var(--line-strong); }
+[data-theme='dark'] .searchbox { background: #1a1a1a; }
+[data-theme='dark'] .searchbox:hover { background: #282828; }
+[data-theme='dark'] .searchbox:focus-within { background: #0b0b0b; box-shadow: 0 0 0 1.5px #fff; }
+[data-theme='dark'] .searchbox-x { background: rgba(255, 255, 255, 0.14); }
+.ap-toolbar .searchbox { order: -1; }
+.fav-page .ap-toolbar { position: static; width: auto; margin-bottom: 6px; }
+
+/* Favourites filter button in the All photos bar */
+.ap-toolbar .ap-fav { display: inline-flex; align-items: center; gap: 7px; background: var(--surface-2); border-color: transparent; }
+.ap-toolbar .ap-fav b { padding: 1px 7px; border-radius: 999px; background: var(--surface-3); font-size: 11px; line-height: 1.5; }
+.ap-toolbar .ap-fav .icon { color: #ef4444; }
+.ap-toolbar .ap-fav.is-on { background: color-mix(in srgb, #ef4444 14%, var(--surface)); border-color: #ef4444; color: var(--text); }
+[data-theme='dark'] .ap-toolbar .ap-fav { background: rgba(255, 255, 255, 0.07); }
+[data-theme='dark'] .ap-toolbar .ap-fav b { background: rgba(255, 255, 255, 0.12); }
+[data-theme='dark'] .ap-toolbar .ap-fav.is-on { background: rgba(239, 68, 68, 0.16); }
+@media (max-width: 700px) {
+  .ap-toolbar .ap-search { grid-column: 1 / -1; max-width: none; }
+  .ap-toolbar .ap-fav { width: 100%; min-height: 46px; justify-content: center; border-radius: 12px; }
+}
+
+/* ---------- shift-click range select ---------- */
+.tile, .ap-cell, .lobby-tile, .lobby-hit { -webkit-user-select: none; user-select: none; }
+.selbar-hint { display: none; color: var(--muted); font-size: 12px; font-weight: 600; padding: 0 4px; }
+@media (hover: hover) and (min-width: 901px) { .selbar-hint { display: block; padding: 0 6px 8px; margin-bottom: 2px; } }
+
+/* ---------- Favourites page ---------- */
+.fav-page .fav-sec { padding-bottom: 8px; }
+.fav-page .yb-grid { padding-top: 12px; }
+.fav-page .ap-year-section { scroll-margin-top: 90px; }
+
+/* ---------- "On this day" + "<Month> highlights": two boxes on the home side, each a slideshow ---------- */
+.otd { padding: 16px 14px 14px; flex: 1 1 0; min-height: 0; }
+.otd .card-head { padding: 0 6px; margin-bottom: 8px; align-items: flex-start; flex: none; }
+.otd-sub { display: block; margin-top: 2px; color: var(--muted); font-size: 12.5px; }
+.otd-note { flex: none; margin: 0 0 8px; padding: 0 6px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.otd .link-quiet { margin-top: 4px; }
+.otd-show { position: relative; flex: 1; min-height: 120px; border-radius: 14px; overflow: hidden; background: var(--surface-3); }
+.otd-slides { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; }
+.otd-slides li { position: absolute; inset: 0; opacity: 0; transition: opacity 0.7s var(--ease); pointer-events: none; }
+.otd-slides li.on { opacity: 1; pointer-events: auto; z-index: 1; }
+.otd-slide { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.otd-slide img, .otd-slide .ph-fallback { width: 100%; height: 100%; object-fit: cover; }
+.otd-slides li.on .otd-slide img { animation: otd-drift 6s ease-out both; }
+@keyframes otd-drift { from { transform: scale(1); } to { transform: scale(1.05); } }
+.otd-slide:focus-visible { outline: 2px solid var(--terra); outline-offset: -2px; }
+.otd-cap { position: absolute; inset: auto 0 0 0; padding: 26px 12px 10px; color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 0.02em; text-align: left; background: linear-gradient(transparent, rgba(0, 0, 0, 0.66)); pointer-events: none; }
+.otd-nav { position: absolute; z-index: 3; top: 50%; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; margin-top: -14px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.45); color: #fff; cursor: pointer; opacity: 0; transition: opacity 0.2s, background-color 0.2s; }
+.otd-nav.prev { left: 8px; } .otd-nav.next { right: 8px; }
+.otd-nav:hover { background: rgba(0, 0, 0, 0.7); }
+.otd-show:hover .otd-nav, .otd-nav:focus-visible { opacity: 1; }
+@media (hover: none) { .otd-nav { display: none; } }
+.otd-dots { position: absolute; z-index: 3; left: 0; right: 0; top: 9px; display: flex; justify-content: center; gap: 4px; pointer-events: none; }
+.otd-dots span { flex: 0 1 18px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.42); }
+.otd-dots span.on { background: #fff; }
+.otd-count { position: absolute; z-index: 3; right: 9px; bottom: 9px; padding: 2px 8px; border-radius: 999px; background: rgba(0, 0, 0, 0.5); color: #fff; font-size: 10.5px; font-weight: 700; pointer-events: none; }
+.otd-empty { flex: 1; display: grid; place-content: center; justify-items: center; gap: 8px; padding: 16px; border-radius: 14px; background: var(--surface-2); color: var(--muted); text-align: center; }
+.otd-empty p { margin: 0; max-width: 24ch; font-size: 13.5px; }
+@media (prefers-reduced-motion: reduce) { .otd-slides li { transition: none; } .otd-slides li.on .otd-slide img { animation: none; } }
+
+.otd { padding: 0; overflow: hidden; }
+.otd-show { min-height: 0; height: 100%; border-radius: inherit; }
+.otd-shade { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent 45%); }
+.otd .otd-title { position: absolute; z-index: 3; top: 22px; left: 18px; right: 52px; margin: 0; pointer-events: none; color: #fff; font-family: var(--font-display), Georgia, serif; font-weight: 800; font-size: 0.91rem; line-height: 1.05; letter-spacing: -0.02em; }
+.otd-empty { position: relative; height: 100%; border-radius: inherit; }
+.otd-empty .icon { opacity: 0.6; }
+.otd-empty .otd-title { color: var(--text); }
+.otd-dots { top: 10px; padding: 0 14px; }
+
+/* tablet + phone: the page scrolls; big slideshow, then the two boxes in one row, then the lobby */
+@media (max-width: 1080px) {
+  html:has(.home), body:has(.home) { overflow: visible; height: auto; overscroll-behavior: auto; }
+  .page:has(> .home) { overflow: visible; padding-bottom: 100px; }
+  .home { display: flex; flex-direction: column; height: auto; min-height: 0; gap: 14px; }
+  .home-main .stage { flex: none; height: min(58vh, 460px); }
+  .home-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .home-side .otd, .home-side .otd-bottom, .home-side .recent { display: block; flex: none; height: 200px; padding: 0; }
+  .home-side .lobbybox { order: 3; grid-column: 1 / -1; }
+}
+@media (max-width: 720px) {
+  .home-main .stage { height: min(52vh, 380px); }
+  .home-side { gap: 10px; }
+  .home-side .otd { height: 170px; }
+  .otd .otd-title { top: 20px; left: 12px; right: 12px; font-size: 0.91rem; }
+  .otd-count { display: none; }
+}
+
+/* zip button inside the circle list */
+.cm-btn .icon { pointer-events: none; }
+
+
+/* =====================================================================
+   Round 3: photos bar, owner dot, timeline star, left panel theme button
+   ===================================================================== */
+
+/* ---------- All photos: filters on the left, search in its own box on the right (same line) ---------- */
+.ap-bar { position: sticky; top: 8px; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0 20px; }
+.ap-bar > .ap-toolbar { position: static; margin: 0; }
+.ap-searchcard {
+  margin-left: auto; flex: 0 1 340px; min-width: 240px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 16px;
+  background: var(--surface); box-shadow: 0 6px 16px -12px rgba(0, 0, 0, 0.3), var(--shadow-sm);
+}
+[data-theme='dark'] .ap-searchcard { background: #0b0b0b; box-shadow: none; }
+.ap-searchcard .searchbox { width: 100%; min-width: 0; max-width: none; flex: none; }
+@media (max-width: 700px) {
+  .ap-bar { position: static; flex-direction: column; align-items: stretch; gap: 8px; margin: 2px 0 16px; }
+  .ap-searchcard { order: -1; flex: none; min-width: 0; margin-left: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  [data-theme='dark'] .ap-searchcard { background: none; }
+  .ap-searchcard .searchbox { min-height: 46px; }
+}
+
+/* the other person's circle: bottom-right of the photo (the heart keeps the top-right) */
+.ap-owner { left: auto; top: auto; right: 6px; bottom: 6px; }
+.ap-cell-time { padding-right: 32px; }
+
+/* ---------- Timeline: star shows on hover (PC) / tap (phone); a starred card keeps it ---------- */
+.fav-star.on-tl { opacity: 0; transform: scale(0.8); pointer-events: none; }
+@media (hover: hover) { .tl-card:hover .fav-star.on-tl { opacity: 1; transform: scale(1); pointer-events: auto; } }
+.tl-card.show-star .fav-star.on-tl, .tl-card:focus-within .fav-star.on-tl, .fav-star.on-tl.on { opacity: 1; transform: scale(1); pointer-events: auto; }
+.tl-card .fav-star.on-tl:hover { transform: scale(1.1); }
+
+/* phone: the Event / Random tag only steps aside when the star is showing */
+.tl-sec.narrow .tl-kind { right: 12px; transition: right 0.2s var(--ease); }
+.tl-sec.narrow .tl-card.show-star .tl-kind, .tl-sec.narrow .tl-card.is-starred .tl-kind { right: 50px; }
+
+/* ---------- Left panel: one theme icon beside Sign out ---------- */
+@media (min-width: 901px) {
+  .sb-userrow .sb-theme {
+    position: relative; display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; padding: 0; overflow: hidden;
+    border: 0; border-radius: 10px; background: none; box-shadow: none; color: var(--muted); cursor: pointer;
+    transition: color 0.16s, background-color 0.16s, transform 0.16s var(--ease);
+  }
+  .sb-userrow .sb-theme:hover { color: var(--text); background: var(--surface-2); }
+  .sb-userrow .sb-theme:active { transform: scale(0.88); }
+  .sb-theme-ico { position: absolute; inset: 0; display: grid; place-items: center; transition: transform 0.5s var(--ease), opacity 0.3s; }
+  .sb-theme-moon { opacity: 1; transform: rotate(0) scale(1); }
+  .sb-theme-sun { opacity: 0; transform: rotate(-140deg) scale(0.3); }
+  .sb-theme.is-dark .sb-theme-moon { opacity: 0; transform: rotate(140deg) scale(0.3); }
+  .sb-theme.is-dark .sb-theme-sun { opacity: 1; transform: rotate(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .sb-theme-ico { transition: none; } }
+
+/* light theme: Events + Timeline cards get a clearer outer edge and a soft shadow so they stand out from the page */
+html:not([data-theme='dark']) .ecard,
+html:not([data-theme='dark']) .tl-card {
+  border-color: rgba(0, 0, 0, 0.14);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 2px 4px rgba(0, 0, 0, 0.08), 0 10px 22px -8px rgba(0, 0, 0, 0.26);
+}
+@media (hover: hover) {
+  html:not([data-theme='dark']) .ecard:hover,
+  html:not([data-theme='dark']) .tl-card:hover {
+    border-color: rgba(0, 0, 0, 0.24);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 4px 8px rgba(0, 0, 0, 0.1), 0 20px 32px -12px rgba(0, 0, 0, 0.34);
+  }
+}
+
+/* left panel: give the user's name room so it isn't cut to "PRATI…" at normal zoom */
+@media (min-width: 901px) {
+  .sb-top .sb-userrow { gap: 0; padding: 5px 6px 5px 4px; }
+  .sb-top .sb-me { flex: 1 1 auto; min-width: 0; padding: 3px 4px; gap: 7px; }
+  .sb-top .sb-me .uc, .sb-top .sb-me .sb-avatar { flex: none; }
+  .sb-top .sb-name { flex: 1 1 auto; font-size: 12.5px; letter-spacing: 0.03em; word-spacing: 0; }
+  .sb-userrow .sb-theme, .sb-userrow .sb-out { width: 28px; height: 28px; }
+}
+
+/* ---------- phone: hold a photo -> icon-only quick menu ---------- */
+@media (hover: none) {
+  .tile, .ap-cell, .lobby-hit, .tile img, .ap-cell img, .lobby-hit img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+}
+.tile.is-held, .ap-cell.is-held, .lobby-hit.is-held, .pc-bubble.is-held .pc-facewrap, .cf-chip.is-held { opacity: 0; }
+.qm-photo.qm-round { border-radius: 50%; }
+.qm-photo .fc, .qm-photo .qm-av { width: 100%; height: 100%; display: block; }
+.qm-photo .qm-av { border-radius: 50%; overflow: hidden; background: var(--c, var(--surface-3)); }
+.qm-photo .qm-av img { width: 100%; height: 100%; object-fit: cover; }
+.pc-bubble, .cf-chip { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+/* Pinterest-style hold menu: dimmed screen, the photo lifted, round buttons fanned around the finger */
+html.qm-open, html.qm-open body { overflow: hidden; touch-action: none; overscroll-behavior: none; }
+.qm-layer { position: fixed; inset: 0; z-index: 2147483000; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.qm-dim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.5); -webkit-backdrop-filter: blur(18px) saturate(0.85); backdrop-filter: blur(18px) saturate(0.85); animation: qm-fade 0.18s ease-out both; }
+.qm-photo {
+  position: absolute; overflow: hidden; border-radius: 14px; background: var(--surface-3); pointer-events: none;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.6); animation: qm-lift 0.22s var(--ease) both; z-index: 1;
+}
+.qm-photo img, .qm-photo .ph-fallback { width: 100%; height: 100%; object-fit: cover; display: block; }
+.qm-btn {
+  position: absolute; z-index: 2; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%;
+  background: rgba(52, 52, 52, 0.96); color: #fff; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  animation: qm-pop 0.22s var(--ease) backwards; transition: background-color 0.12s, transform 0.12s var(--ease);
+}
+.qm-btn.is-hot, .qm-btn:active { background: #fff; color: #111; transform: scale(1.18); }
+.qm-btn.is-fav { color: #ff5c8a; }
+.qm-btn.is-fav.is-hot { color: #e0245e; }
+.qm-btn.qm-danger { color: #ff6b5e; }
+.qm-btn.qm-danger.is-hot { color: #d93025; }
+.qm-label {
+  position: absolute; transform: translate(-50%, -100%); padding: 4px 10px; border-radius: 999px; pointer-events: none; white-space: nowrap;
+  background: #fff; color: #111; font-size: 12px; font-weight: 700; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+/* the label flips under a button that is near the top of the screen */
+.qm-label.below { transform: translate(-50%, 0); }
+@keyframes qm-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes qm-lift { from { transform: scale(1); } to { transform: scale(1.06); } }
+@keyframes qm-pop { from { opacity: 0; transform: scale(0.3); } to { opacity: 1; transform: scale(1); } }
+
+/* album page: the "more actions" menu must sit above the photos below the header */
+.album-head { position: relative; z-index: 30; }
+@media (max-width: 700px) { .amenu-pop { max-width: calc(100vw - 32px); min-width: 190px; } }
+
+/* dropdowns on phones: smaller, kept inside the screen (Dropdown.jsx also shifts/flips them) so the page never scrolls sideways */
+.dd-menu { max-width: calc(100vw - 20px); }
+@media (max-width: 700px) {
+  html, body { overflow-x: clip; }
+  .dd-menu, .ap-toolbar .dd-menu { min-width: 0; width: max-content; max-width: min(260px, calc(100vw - 20px)); max-height: min(260px, 45vh); padding: 4px; }
+  .dd-opt { padding: 7px 10px; gap: 10px; font-size: 13px; }
+  .dd-opt.has-lead { padding: 6px 10px 6px 6px; gap: 9px; }
+  .dd-opt small { font-size: 11px; }
+  .ap-toolbar .dd-opt .apc-ico { transform: scale(0.88); }
+}
+
+/* ---------- the "on" look, one for every page: plain flat badge, white icon (no 3D shine, no glow) ----------
+   star = yellow (timeline, events, event cover, favourites...), heart = red (photo tiles, lobby, viewer). Text buttons keep their plain look. */
+:root .fav-star.on:not(.btn), [data-theme='dark'] .fav-star.on:not(.btn) {
+  color: #ffffff; background: #f7bd22; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28); backdrop-filter: none;
+}
+:root .fav-heart.on:not(.btn), [data-theme='dark'] .fav-heart.on:not(.btn) {
+  color: #ffffff; background: #f0445d; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28); backdrop-filter: none;
+}
+.fav-star.on:not(.btn) .icon, .fav-heart.on:not(.btn) .icon { filter: none; }
+
+
+/* =====================================================================
+   All photos: every little icon on a photo is smaller (heart, other person's icon, video badge, select tick)
+   ===================================================================== */
+.ap-month-grid .fav-heart.on-tile, .ap-month-grid .fav-heart.on-tile.on { width: 24px; height: 24px; top: 4px; right: 4px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
+.ap-month-grid .fav-heart.on-tile .icon { width: 13px; height: 13px; }
+@media (hover: none) { .ap-month-grid .fav-heart.on-tile, .ap-month-grid .fav-heart.on-tile.on { width: 24px; height: 24px; } }
+.ap-cell .ap-owner, .ap-cell .ucircle.xs.ap-owner { width: 18px; height: 18px; font-size: 10px; right: 4px; bottom: 4px; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9); }
+.ap-cell-time { padding-right: 28px; }
+.ap-cell .vid-badge, .ap-cell .vid-badge.sm { left: 4px; bottom: 4px; gap: 2px; padding: 2px 5px; font-size: 8.5px; }
+.ap-cell .vid-badge svg { width: 7px; height: 7px; }
+.ap-cell .tile-check { top: 4px; left: 4px; width: 18px; height: 18px; }
+.ap-cell .tile-check .icon { width: 11px; height: 11px; }
+
+/* =====================================================================
+   Home on phones (<= 720px): everything fits on ONE screen, no scrolling.
+   The big slideshow shrinks to whatever height is left after the thumbnails,
+   the two small boxes and the Lobby box, all of which stay visible above the bottom bar.
+   ===================================================================== */
+@media (max-width: 720px) {
+  .page:has(> .home) { --hp: calc(92px + max(0px, env(safe-area-inset-bottom, 0px) - 6px)); padding-bottom: var(--hp); }
+  .home { display: flex; flex-direction: column; gap: 8px; height: calc(100vh - 72px - var(--hp)); height: calc(100dvh - 72px - var(--hp)); min-height: 0; }
+
+  /* slideshow + thumbnails take the free height; the slideshow is the part that gives way */
+  .home-main { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+  .home-main .stage { flex: 0 1 auto; height: min(47dvh, 390px); min-height: 170px; } /* big main slideshow: taller, the small thumbnails below stay small */
+  /* the 4 thumbnails (3 + "+N more"): natural size, centred, no sideways scrolling */
+  .home-rail { flex: none; justify-content: center; gap: 10px; padding: 3px 4px; overflow: visible; }
+  .home-rail button, .rail-more-wrap { width: 52px; height: 36px; border-radius: 10px; }
+
+  /* the two boxes in one row, then the Lobby box full width */
+  .home-side { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .home-side .otd, .home-side .otd-bottom { height: clamp(104px, 18dvh, 150px); } /* the 2 small slideshows: taller */
+  .otd .otd-title { top: 20px; font-size: 0.91rem; }
+  .otd-dots { top: 9px; }
+  .home-side .lobbybox { order: 3; grid-column: 1 / -1; padding: 8px 14px; gap: 10px; }
+  .lobbybox-fan { width: 70px; height: 46px; margin-right: 0; }
+  .fan { width: 32px; height: 40px; }
+  .f1 { left: 14px; } .f2 { left: 32px; }
+  .lobbybox-text strong { font-size: 1.15rem; }
+  .lobbybox-text small { font-size: 11.5px; }
+}
+/* very short phones: drop the small boxes so the slideshow and the Lobby box still fit */
+@media (max-width: 720px) and (max-height: 640px) {
+  .home-side .otd { display: none; }
+  .home-side .lobbybox { grid-column: 1 / -1; }
+}
+
+/* ---------- timeline: nicer video marks ---------- */
+/* on the photos: the same compact play + length pill as the All photos page (.ap-cell) */
+.tl-media .vid-badge, .tl-media .vid-badge.sm { left: 4px; bottom: 4px; gap: 2px; padding: 2px 5px; background: rgba(0, 0, 0, 0.62); box-shadow: none; font-size: 8.5px; letter-spacing: 0; }
+.tl-media .vid-badge svg { box-sizing: content-box; width: 7px; height: 7px; padding: 0; border-radius: 0; background: none; color: #fff; }
+.tl-media .vid-badge svg:only-child { margin-right: 0; }
+/* in the card footer: a camera icon in a soft rose chip */
+.tl-pill.tl-vid { background: color-mix(in srgb, var(--rose) 14%, var(--surface-2)); }
+.tl-pill.tl-vid .icon { color: var(--rose); }
+.tl-pill.tl-vid:hover { background: color-mix(in srgb, var(--rose) 14%, var(--surface-2)); }
+
+/* ---------- timeline on a phone: cards 10% smaller ---------- */
+/* zoom shrinks the text, padding and photo height together; --mid is stretched so the dot and dashed connector stay on the line */
+.tl-cols.narrow .tl-card { zoom: 0.9; --mid: calc(34px / 0.9); }
+/* =====================================================================
+   Timeline: comment dropdown (a floating panel outside the card, opened from the comment pill)
+   ===================================================================== */
+/* the pill: solid black / white while its dropdown is open, with a small caret */
+.tl-cmt.on { background: var(--text); color: var(--ink); }
+.tl-cmt.on .icon { color: var(--ink); }
+.tl-cmt.on:hover { background: var(--text); }
+.tl-caret { flex: none; width: 5px; height: 5px; margin: -2px 0 0 1px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(45deg); transition: transform 0.25s var(--ease); }
+.tl-cmt.on .tl-caret { margin-top: 2px; transform: rotate(-135deg); }
+
+/* the dropdown: a floating panel on <body>, outside the card (position is set from the icon by the timeline page) */
+.tl-pop {
+  position: fixed; z-index: 80; display: flex; flex-direction: column; box-sizing: border-box;
+  padding: 10px; border: 1px solid var(--line-strong); border-radius: 16px;
+  background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg), 0 0 0 1px rgba(0, 0, 0, 0.02);
+  transform-origin: var(--ax, 50%) 0; animation: tl-pop-in 0.22s var(--ease) both;
+}
+.tl-pop[hidden] { display: none; }
+.tl-pop.above { transform-origin: var(--ax, 50%) 100%; animation-name: tl-pop-in-up; }
+[data-theme='dark'] .tl-pop { background: #0b0b0b; box-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.85); }
+/* little arrow pointing at the icon */
+.tl-pop::before { content: ''; position: absolute; left: calc(var(--ax, 50%) - 6px); width: 11px; height: 11px; background: var(--surface); border: 1px solid var(--line-strong); transform: rotate(45deg); }
+[data-theme='dark'] .tl-pop::before { background: #0b0b0b; }
+.tl-pop.below::before { top: -7px; border-right: 0; border-bottom: 0; }
+.tl-pop.above::before { bottom: -7px; border-left: 0; border-top: 0; }
+@keyframes tl-pop-in { from { opacity: 0; transform: translateY(-6px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes tl-pop-in-up { from { opacity: 0; transform: translateY(6px) scale(0.97); } to { opacity: 1; transform: none; } }
+.tl-pop-head { flex: none; display: flex; align-items: center; gap: 6px; padding: 0 2px 8px; }
+.tl-pop-head strong { font-size: 12.5px; font-weight: 800; letter-spacing: 0.01em; }
+.tl-pop-head b { min-width: 18px; padding: 0 6px; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: 10.5px; font-weight: 800; line-height: 18px; text-align: center; }
+.tl-pop-x { display: grid; place-items: center; width: 24px; height: 24px; margin-left: auto; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; transition: background-color 0.15s, color 0.15s; }
+.tl-pop-x:hover { background: var(--surface-2); color: var(--text); }
+
+/* the comment box inside the popover: list scrolls, the input stays visible */
+.tl-pop .comments.compact { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; padding: 0; border: 0; background: none; }
+.tl-pop .comments.compact .comment-list { flex: 1 1 auto; min-height: 0; max-height: none; }
+.tl-pop .comments.compact .comment-form { flex: none; }
+.tl-pop .comments.compact .comment-form input { background: var(--surface-2); }
+
+.comments.compact { gap: 8px; }
+.comments.compact .comments-empty { margin: 0; font-size: 12px; text-align: center; }
+.comments.compact .comment-list { gap: 9px; max-height: 210px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.comments.compact .comment { grid-template-columns: 28px minmax(0, 1fr) auto; gap: 8px; }
+.comments.compact .comment-head { gap: 6px; }
+.comments.compact .comment-head strong { font-size: 12.5px; }
+.comments.compact .comment-head time { font-size: 10.5px; }
+.comments.compact .comment-body p { font-size: 12.5px; line-height: 1.35; }
+.comments.compact .comment .icon-btn.tiny { width: 22px; height: 22px; }
+/* delete (trash) button: turns red on hover / focus so it clearly reads as delete */
+.comment .icon-btn:hover, .comment .icon-btn:focus-visible { color: #e5484d; background: color-mix(in srgb, #e5484d 12%, transparent); }
+.comments.compact .comment-form { gap: 6px; }
+.comments.compact .comment-form input { height: 34px; padding: 0 14px; font-size: 13px; background: var(--surface); }
+.comments.compact .comment-form .btn { height: 34px; padding: 0 14px; font-size: 12.5px; }
+@media (hover: none) { .comments.compact .comment .icon-btn { opacity: 0.55; } } /* no hover on touch: keep delete reachable */
+
+/* phone / tablet: everything a little smaller */
+@media (max-width: 900px) {
+  .tl-cmt { gap: 4px; padding: 4px 8px; font-size: 11px; }
+  .tl-cmt .icon { width: 13px; height: 13px; }
+  .tl-caret { width: 4px; height: 4px; }
+  .comments.compact { gap: 6px; }
+  .tl-pop { padding: 8px; border-radius: 14px; }
+  .tl-pop-head { padding-bottom: 6px; }
+  .comments.compact .comment-list { gap: 7px; max-height: 170px; }
+  .comments.compact .comment { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 7px; }
+  .comments.compact .ucircle.sm { width: 24px; height: 24px; font-size: 11px; }
+  .comments.compact .comment-head strong { font-size: 11.5px; }
+  .comments.compact .comment-head time { font-size: 10px; }
+  .comments.compact .comment-body p { font-size: 12px; }
+  /* 16px text keeps iOS from zooming the page when the box is focused; the box itself stays slim */
+  .comments.compact .comment-form input { height: 32px; padding: 0 12px; font-size: 16px; }
+  .comments.compact .comment-form .btn { height: 32px; padding: 0 12px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .tl-pop { animation: none; } .tl-caret { transition-duration: 0.001ms !important; } }
+
+/* =====================================================================
+   Home slideshow controls
+   PC / tablet: the prev / pause / next pill sits bottom-right.
+   Phone (<= 720px): title + the 3 buttons share ONE row at the top of the slideshow.
+   ===================================================================== */
+.stage-title { right: 24px; }
+.stage-ctrl { top: auto; left: auto; right: 24px; bottom: 24px; }
+.stage-chips { max-width: calc(100% - 170px); }
+@media (max-width: 720px) {
+  .stage-title { top: 16px; left: 16px; right: 112px; height: 32px; font-size: 1.2rem; line-height: 32px; text-wrap: nowrap; }
+  .stage-title p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stage-ctrl { top: 16px; right: 14px; left: auto; bottom: auto; }
+  .stage-chips { left: 16px; bottom: 16px; max-width: calc(100% - 32px); }
+}
+
+/* "Set as circle icon" dialog: big round pictures, 4 per row on PC, 3 on phones */
+.ci-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 8px; }
+.ci-tile { display: grid; justify-items: center; gap: 7px; padding: 8px 2px; border: 0; border-radius: 16px; background: none; color: var(--text); cursor: pointer; transition: background-color 0.15s, transform 0.2s var(--ease); }
+.ci-tile:hover { background: var(--surface-3); }
+.ci-tile:active { transform: scale(0.97); }
+.ci-tile.on { background: var(--surface-3); box-shadow: 0 0 0 1.5px var(--text) inset; }
+.ci-av { position: relative; display: grid; place-items: center; width: 68px; height: 68px; padding: 3px; box-sizing: border-box; border-radius: 50%; background: var(--g, var(--c, var(--surface-3))); }
+.ci-av img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.ci-av b { font-size: 1.5rem; font-weight: 800; color: #fff; }
+.ci-ck { position: absolute; right: -2px; bottom: -2px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--text); color: var(--bg, #000); }
+.ci-nm { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.82rem; font-weight: 600; }
+@media (max-width: 720px) { .ci-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ci-av { width: 62px; height: 62px; } }

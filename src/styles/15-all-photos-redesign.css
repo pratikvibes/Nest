@@ -1,0 +1,183 @@
+/* =====================================================================
+   All photos: redesign
+   - squarer corners (no big pill curves) on the header buttons and the filter bar
+   - Select button: white in dark theme, black in light theme
+   - circle filter shows each circle's picture + colour, like the timeline
+   ===================================================================== */
+
+/* ---------- header ---------- */
+.ap-hero { align-items: flex-end; padding: 30px 0 20px; }
+.ap-hero h1 { margin: 2px 0 0; }
+.ap-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.ap-stats span { display: inline-flex; align-items: baseline; gap: 6px; padding: 7px 12px; border-radius: 12px; background: var(--surface-2); color: var(--muted); font-size: 12.5px; font-weight: 600; }
+.ap-stats b { color: var(--text); font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+[data-theme='dark'] .ap-stats span { background: rgba(255, 255, 255, 0.07); }
+
+/* header buttons: rounded rectangles, not pills */
+.ap-sq, .ap-toolbar .btn { border-radius: 12px; }
+
+/* ---------- filter bar ---------- */
+.ap-toolbar { border-radius: 16px; padding: 8px 10px; gap: 8px; }
+.ap-toolbar .dd-btn { border-radius: 12px; }
+.ap-toolbar .dd-menu, .ap-toolbar .dd-opt { border-radius: 12px; }
+.ap-toolbar .dd-menu { border-radius: 14px; }
+
+/* Select: white on dark, black on light. While selecting it flips to an outline so "Done" still reads as active. */
+.ap-toolbar .ap-select { background: #111111; color: #ffffff; border: 1px solid #111111; box-shadow: none; }
+.ap-toolbar .ap-select:hover { background: #2b2b2b; border-color: #2b2b2b; }
+.ap-toolbar .ap-select.is-on { background: transparent; color: var(--text); border-color: var(--text); }
+[data-theme='dark'] .ap-toolbar .ap-select { background: #ffffff; color: #000000; border-color: #ffffff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+[data-theme='dark'] .ap-toolbar .ap-select:hover { background: #dcdcdc; border-color: #dcdcdc; }
+[data-theme='dark'] .ap-toolbar .ap-select.is-on { background: transparent; color: #ffffff; border-color: #ffffff; }
+
+.ap-clear { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px; border: 1px dashed var(--line-strong); border-radius: 12px; background: transparent; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: color 0.15s, border-color 0.15s, background-color 0.15s; }
+.ap-clear:hover { color: var(--text); border-color: var(--text); background: var(--surface-2); }
+
+/* ---------- circle avatar (dropdown button + options) ---------- */
+/* .dd-opt span { flex: 1 } used to stretch these into ovals, so they are pinned to a fixed square here. */
+.apc-ico, .dd-opt .apc-ico, .dd-opt .apc-ico span { flex: none; }
+.apc-ico { position: relative; box-sizing: border-box; display: grid; place-items: center; width: 28px; height: 28px; min-width: 28px; border-radius: 50%; background: var(--g, var(--c)); color: var(--on, #fff); font-size: 13px; font-weight: 800; line-height: 1; overflow: hidden; }
+.apc-ico.has-img { padding: 2px; } /* the circle's colour / gradient is the ring around its picture */
+.apc-ico img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.apc-ltr { font-size: 13px; font-weight: 800; }
+/* "All": black disc in light theme, white disc in dark theme */
+.apc-ico.all { background: #111111; color: #ffffff; }
+[data-theme='dark'] .apc-ico.all { background: #ffffff; color: #000000; }
+.dd-opt.has-lead { gap: 12px; padding: 8px 12px 8px 8px; }
+.dd-opt.has-lead .dd-lbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.dd-opt.has-lead.on .dd-lbl { font-weight: 800; }
+.dd-opt.has-lead.on { background: var(--surface-2); }
+[data-theme='dark'] .dd-opt.has-lead:hover { background: rgba(255, 255, 255, 0.08); }
+[data-theme='dark'] .dd-opt.has-lead.on { background: rgba(255, 255, 255, 0.12); }
+.dd-btn .apc-ico { width: 22px; height: 22px; min-width: 22px; margin-left: -3px; font-size: 11px; }
+.ap-toolbar .dd-menu { max-height: 360px; min-width: 210px; }
+
+/* ---------- year / month / day headings ---------- */
+.ap-year-banner { align-items: center; gap: 14px; padding: 30px 0 10px; border-bottom: 0; margin-bottom: 0; }
+.ap-year-banner h2 { font-size: clamp(2.2rem, 4.4vw, 3.4rem); }
+.ap-year-banner .ap-year-n { padding: 4px 10px; border-radius: 8px; background: var(--surface-2); color: var(--muted); font-size: 12px; font-weight: 700; }
+.ap-year-banner i { height: 1px; background: var(--line); }
+.ap-month { padding: 14px 0 4px; }
+.ap-month-head { align-items: center; margin-bottom: 8px; }
+.ap-month-head h3 { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.015em; }
+.ap-month-head span { padding: 2px 8px; border-radius: 6px; background: var(--surface-2); font-size: 11.5px; font-weight: 700; }
+.ap-day { margin-top: 12px; }
+.ap-day-head { align-items: center; gap: 10px; margin-bottom: 8px; }
+.ap-day-head::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); flex: none; }
+.ap-day-head h4 { font-size: 13px; color: var(--muted); font-weight: 700; }
+.ap-day-head span { font-size: 11px; }
+
+/* ---------- photo grid ---------- */
+.ap-month-grid { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; }
+.ap-cell { border-radius: 12px; box-shadow: 0 0 0 1px var(--line) inset; transition: transform 0.25s var(--ease), box-shadow 0.25s; }
+.ap-cell:hover { transform: translateY(-2px); box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.55); z-index: 1; }
+.ap-cell-time { padding: 26px 10px 8px; font-size: 11px; line-height: 1.25; opacity: 0; transform: translateY(4px); transition: opacity 0.2s, transform 0.2s; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; background: linear-gradient(transparent, rgba(0, 0, 0, 0.72)); }
+.ap-cell:hover .ap-cell-time, .ap-cell:focus-visible .ap-cell-time { transform: none; }
+@media (hover: none) { .ap-cell-time { display: none; } }
+[data-theme='dark'] .ap-cell { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07) inset; }
+
+/* ---------- year rail: sits beside the photos (not over them) and follows the year you are on ---------- */
+.ap-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; align-items: start; }
+.ap-rail { position: sticky; top: 84px; display: flex; flex-direction: column; gap: 3px; padding: 6px; border-radius: 14px; background: var(--surface-2); }
+.ap-rail a { padding: 7px 12px; border-radius: 9px; color: var(--muted); font-size: 12.5px; font-weight: 700; text-align: center; text-decoration: none; transition: background-color 0.15s, color 0.15s; }
+.ap-rail a:hover { background: var(--surface-3); color: var(--text); }
+.ap-rail a.on { background: #111111; color: #ffffff; }
+[data-theme='dark'] .ap-rail { background: rgba(255, 255, 255, 0.07); }
+[data-theme='dark'] .ap-rail a:hover { background: rgba(255, 255, 255, 0.14); color: #ffffff; }
+[data-theme='dark'] .ap-rail a.on { background: #ffffff; color: #000000; }
+
+/* the year picker is for phones only (PC has the rail) */
+@media (min-width: 701px) { .ap-dd-year { display: none; } }
+
+@media (max-width: 700px) {
+  .ap-hero { padding-top: 18px; }
+  .ap-stats { gap: 6px; flex-wrap: nowrap; }
+  .ap-stats span { padding: 6px 9px; font-size: 11.5px; white-space: nowrap; }
+  .ap-stats b { font-size: 13.5px; }
+  .ap-body { grid-template-columns: minmax(0, 1fr); }
+  .ap-rail { display: none; }
+  .ap-month-grid { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 4px; }
+  .ap-cell { border-radius: 10px; }
+
+  /* filters: four equal boxes in a 2 x 2 grid, same look as the "All years" box */
+  .ap-toolbar { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 2px 0 16px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  [data-theme='dark'] .ap-toolbar { background: none; }
+  .ap-toolbar .dd { min-width: 0; }
+  .ap-toolbar .dd-btn { width: 100%; min-height: 46px; padding: 8px 12px; justify-content: flex-start; border-radius: 12px; }
+  .ap-toolbar .dd-btn strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+  .ap-toolbar .dd-btn .dd-chev { margin-left: auto; flex: none; }
+  .ap-toolbar .ap-select { width: 100%; min-height: 46px; border-radius: 12px; }
+  .ap-toolbar .ap-dd-src .dd-menu, .ap-toolbar .ap-dd-year + .ap-dd-src .dd-menu { left: auto; right: 0; transform-origin: top right; }
+  .ap-toolbar .ap-dd-year .dd-menu, .ap-toolbar .ap-dd-circ .dd-menu { left: 0; right: auto; }
+  .ap-clear { grid-column: 1 / -1; justify-content: center; min-height: 40px; }
+  .ap-count { display: none; }
+}
+
+/* ---------- Events page: square-ish cards (the big curves are gone) ---------- */
+.ecard { border-radius: 10px; }
+.ecard-media { border-radius: 6px; }
+.ecard-date { border-radius: 6px; }
+.ecard-edit { border-radius: 8px; }
+@media (max-width: 520px) { .ecard { border-radius: 10px; } }
+
+/* ---------- round 2: solid boxes, content-width toolbar, no count on the right ---------- */
+.ap-count { display: none; }
+
+/* solid (non-transparent) backgrounds so the doodle pattern never shows through the boxes */
+.ap-stats span, .ap-toolbar .dd-btn { background: #f0f0f0; }
+.ap-toolbar .dd-btn:hover, .ap-toolbar .dd-btn.open { background: #e2e2e2; }
+[data-theme='dark'] .ap-stats span, [data-theme='dark'] .ap-toolbar .dd-btn { background: #1a1a1a; }
+[data-theme='dark'] .ap-toolbar .dd-btn:hover, [data-theme='dark'] .ap-toolbar .dd-btn.open { background: #282828; }
+
+/* PC: the filter bar is only as wide as its boxes */
+@media (min-width: 701px) { .ap-toolbar { width: fit-content; max-width: 100%; } }
+
+/* phone: photos + videos as two equal boxes on one line under the title */
+@media (max-width: 700px) {
+  .ap-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+  .ap-stats .ap-stat-x { display: none; }
+  .ap-stats span { justify-content: center; padding: 12px 10px; border-radius: 12px; font-size: 12.5px; }
+  .ap-stats b { font-size: 20px; }
+}
+
+/* ---------- year rail: solid background ---------- */
+.ap-rail { background: #f0f0f0; }
+[data-theme='dark'] .ap-rail { background: #1a1a1a; }
+
+/* ---------- round 5: year and month headings no longer look alike ----------
+   YEAR  = big serif number, heavy rule underneath, plain muted meta text on the right (no chip)
+   MONTH = small bold label with an accent bar and a hairline (no chip, no big type)                    */
+.ap-year-banner { display: flex; align-items: flex-end; gap: 16px; margin: 0 0 6px; padding: 44px 0 12px; border-bottom: 2px solid var(--text); }
+.ap-year-banner h2 { margin: 0; font-size: clamp(2.8rem, 6vw, 4.4rem); line-height: 0.85; letter-spacing: -0.03em; }
+.ap-year-banner i { display: none; }
+.ap-year-banner .ap-year-n { margin-left: auto; padding: 0 0 4px; border-radius: 0; background: none; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
+
+.ap-month { padding: 22px 0 4px; }
+.ap-month-head { position: relative; display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 0 0 9px 14px; border-bottom: 1px solid var(--line); }
+.ap-month-head::before { content: ''; position: absolute; left: 0; top: 2px; width: 4px; height: 20px; border-radius: 2px; background: var(--text); }
+.ap-month-head h3 { margin: 0; font-family: inherit; font-size: 15px; font-weight: 800; letter-spacing: 0.02em; }
+.ap-month-head span { padding: 0; border-radius: 0; background: none; color: var(--muted); font-size: 13px; font-weight: 600; }
+.ap-month-head .ap-sel-btn { margin-left: auto; }
+
+@media (max-width: 700px) {
+  .ap-year-banner { padding-top: 32px; gap: 10px; }
+  .ap-year-banner .ap-year-n { font-size: 10.5px; letter-spacing: 0.06em; }
+}
+
+/* ---------- round 6: fixed tile counts per row, responsive ----------
+   phone 3 | small tablet 5 | tablet / small laptop 7 | PC 9                                                    */
+.ap-month-grid { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; }
+.ap-cell { border-radius: 8px; }
+.ap-cell:hover { transform: translateY(-1px); }
+.ap-cell-time { padding: 18px 6px 5px; font-size: 10px; }
+@media (max-width: 1099px) { .ap-month-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+@media (max-width: 899px)  { .ap-month-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; } }
+@media (max-width: 700px)  { .ap-month-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; } .ap-cell { border-radius: 6px; } }
+
+/* ---------- round 7: the "All" circle icon ----------
+   .dd-opt .icon { color: var(--terra) } painted the grid glyph the same colour as the disc, so the disc looked solid.
+   Light theme: black disc + white glyph. Dark theme: white disc + black glyph.                                  */
+.apc-ico.all { background: #111111; }
+.apc-ico.all svg, .dd-opt .apc-ico.all .icon, .dd-btn .apc-ico.all .icon { color: #ffffff; stroke: #ffffff; }
+[data-theme='dark'] .apc-ico.all { background: #ffffff; }
+[data-theme='dark'] .apc-ico.all svg, [data-theme='dark'] .dd-opt .apc-ico.all .icon, [data-theme='dark'] .dd-btn .apc-ico.all .icon { color: #000000; stroke: #000000; }
