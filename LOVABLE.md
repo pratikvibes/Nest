@@ -21,6 +21,8 @@ Do **not** make local mode depend on anything else, and do **not** let it switch
 - The rest of the app is unchanged and does not know which mode it is in. Components only check `isLocalMode()` for URLs, Telegram-only UI and notices.
 - User-facing notices: login-page hint, `LocalBanner` (all pages), `LocalInfoDialog`, and the Settings › Local mode card (storage use, backup, restore, erase).
 
+- First run in local mode seeds ~540 generated sample photos (`src/core/local/seed.js`, `LocalSeeder.jsx`). Records are tagged `sample` so Settings can remove them. Never seed in server mode.
+
 ## Do not
 
 - Do not add env variables, secrets or a database to "make it work". With none attached it already works.

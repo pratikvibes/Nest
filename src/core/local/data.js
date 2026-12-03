@@ -526,3 +526,37 @@ export async function eraseAll() {
 export const counts = () => (lib ? { photos: lib.photos.filter((p) => !p.deletedAt).length, albums: lib.albums.filter((a) => !a.deletedAt).length } : { photos: 0, albums: 0 });
 export const photoRecords = () => (lib ? lib.photos : []);
 export const dbObjects = () => ({ lib, faces });
+
+/* ---------- sample photos (local mode shows some on first use; every record is tagged `sample` so they can be removed in one go) ---------- */
+export async function addSeed(part) {
+  await ready();
+  for (const a of part.albums || []) if (!lib.albums.some((x) => x.id === a.id)) lib.albums.push({ endDate: null, description: '', cover: null, tint: 0, deletedAt: null, deletedKeep: [], ...a, sample: true });
+  for (const p of part.photos || []) if (!lib.photos.some((x) => x.id === p.id)) lib.photos.push({ caption: '', circleIds: [], deletedAt: null, deletedVia: null, deletedBy: null, ...p, sample: true });
+  for (const c of part.circles || []) if (!lib.circles.some((x) => x.id === c.id)) lib.circles.push({ icon: '', color: '', kind: 'other', deletedAt: null, ...c, sample: true });
+  for (const m of part.comments || []) if (!lib.comments.some((x) => x.id === m.id)) lib.comments.push({ ...m, authorId: ME, sample: true });
+  for (const id of part.favPhotos || []) if (!lib.favPhotos.includes(id)) lib.favPhotos.push(id);
+  for (const id of part.favAlbums || []) if (!lib.favAlbums.includes(id)) lib.favAlbums.push(id);
+  repairCovers((part.albums || []).map((a) => a.id));
+  touch();
+  await flush().catch(() => {});
+}
+export async function sampleCount() { await ready(); return lib.photos.filter((p) => p.sample).length; }
+export async function removeSamples() {
+  await ready();
+  const gonePhotos = new Set(lib.photos.filter((p) => p.sample).map((p) => p.id));
+  const goneAlbums = new Set(lib.albums.filter((a) => a.sample).map((a) => a.id));
+  const goneCircles = new Set(lib.circles.filter((c) => c.sample).map((c) => c.id));
+  const files = lib.photos.filter((p) => p.sample).flatMap((p) => [p.tgMsgId, p.thumbMsgId]);
+  lib.photos = lib.photos.filter((p) => !gonePhotos.has(p.id));
+  lib.photos.forEach((p) => { if (goneAlbums.has(p.albumId)) p.albumId = null; p.circleIds = (p.circleIds || []).filter((c) => !goneCircles.has(c)); });
+  lib.albums = lib.albums.filter((a) => !goneAlbums.has(a.id));
+  lib.circles = lib.circles.filter((c) => !goneCircles.has(c.id));
+  lib.circles.forEach((c) => { c.albumIds = (c.albumIds || []).filter((a) => !goneAlbums.has(a)); });
+  lib.comments = lib.comments.filter((m) => !m.sample && !gonePhotos.has(m.targetId) && !goneAlbums.has(m.targetId));
+  lib.favPhotos = lib.favPhotos.filter((x) => !gonePhotos.has(x));
+  lib.favAlbums = lib.favAlbums.filter((x) => !goneAlbums.has(x));
+  await removeBlobs(files, 0);
+  touch();
+  await flush();
+  return gonePhotos.size;
+}

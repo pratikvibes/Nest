@@ -30,6 +30,10 @@ export default function LocalInfoDialog({ onClose }) {
             <p>Your events, photos, videos, comments, circles and settings are saved <b>in this browser on this device</b> (IndexedDB and local storage). Nothing is sent anywhere. Every feature works as usual, including the bin, circles, favourites, the photo editor, face grouping and zip downloads.</p>
           </section>
           <section>
+            <h3>Sample photos</h3>
+            <p>The first time, Nest fills itself with about 540 sample pictures (drawn in your browser, nothing downloaded) in 12 events, some random days and the lobby. Remove them in <b>Settings › Local mode</b>; your own photos are never touched.</p>
+          </section>
+          <section>
             <h3>Signing in</h3>
             <p>On the login page tap the letter <b>N</b> three times. The password box shows the password: <code>{LOCAL_PASSWORD}</code>. It is only a screen lock for this browser, not real security.</p>
           </section>

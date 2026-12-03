@@ -17,6 +17,7 @@ import ToastHost from './ToastHost';
 import ConfirmHost from './ConfirmHost';
 import ThumbBackfill from './ThumbBackfill';
 import LocalBanner from './LocalBanner';
+import LocalSeeder from './LocalSeeder';
 
 /* The signed-in user, with any name / email / icon they have changed. */
 function LiveSession({ userId, children }) {
@@ -45,6 +46,7 @@ function Overlays() {
       <ToastHost />
       <ConfirmHost />
       <ThumbBackfill />
+      <LocalSeeder />
     </>
   );
 }

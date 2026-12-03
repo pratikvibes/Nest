@@ -16,7 +16,8 @@ function typed(blob, name, mime) {
 }
 
 /* Time-based number (so two tabs never clash, and old unused files can be told apart by age). */
-export const newBlobId = () => Date.now() * 1000 + Math.floor(Math.random() * 1000);
+let lastId = 0;
+export const newBlobId = () => { const id = Math.max(Date.now() * 1000 + Math.floor(Math.random() * 1000), lastId + 1); lastId = id; return id; }; // always increasing, so two files saved in the same millisecond never clash
 export const blobAgeMs = (id) => Date.now() - Math.floor(Number(id) / 1000);
 
 export async function putBlob(blob, name, mime) {

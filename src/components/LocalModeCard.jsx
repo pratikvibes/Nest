@@ -5,7 +5,7 @@ import LocalInfoDialog from './LocalInfoDialog';
 import { fmtBytes } from './StorageStats';
 import { isLocalMode, LOCAL_PASSWORD } from '../core/mode';
 import { keepStorage, storageInfo } from '../core/local/api';
-import { eraseAll } from '../core/local/data';
+import { eraseAll, ready as dbReady, removeSamples, sampleCount } from '../core/local/data';
 import { makeBackup, restoreBackup } from '../core/local/backup';
 import { confirmDialog } from '../core/confirm';
 import { notify } from '../core/toast';
@@ -16,10 +16,11 @@ export default function LocalModeCard() {
   const [info, setInfo] = useState(false);
   const [store, setStore] = useState(null);
   const [busy, setBusy] = useState('');
+  const [samples, setSamples] = useState(0);
   const fileRef = useRef(null);
 
   const refresh = useCallback(async () => setStore(await storageInfo()), []);
-  useEffect(() => { if (isLocalMode()) { setLocal(true); refresh(); } }, [refresh]);
+  useEffect(() => { if (isLocalMode()) { setLocal(true); refresh(); dbReady().then(sampleCount).then(setSamples).catch(() => {}); } }, [refresh]);
   if (!local) return null;
 
   const backup = async () => {
@@ -58,6 +59,14 @@ export default function LocalModeCard() {
     try { await eraseAll(); window.location.reload(); } catch (e) { notify({ type: 'error', title: 'Couldn’t erase', text: e.message || 'Try again.' }); setBusy(''); }
   };
 
+  const dropSamples = async () => {
+    if (busy) return;
+    const ok = await confirmDialog({ title: 'Remove the sample photos?', text: 'Only the sample photos, events and circles are removed. Anything you added yourself stays.', confirmLabel: 'Remove samples', danger: true, icon: 'trash' });
+    if (!ok) return;
+    setBusy('samples');
+    try { await removeSamples(); window.location.reload(); } catch (e) { notify({ type: 'error', title: 'Couldn’t remove them', text: e.message || 'Try again.' }); setBusy(''); }
+  };
+
   const keep = async () => { const yes = await keepStorage(); notify({ type: yes ? 'success' : 'info', title: yes ? 'Storage protected' : 'The browser decided not to', text: yes ? 'The browser will not clear this nest when disk space runs low.' : 'Back up regularly instead. Using the site often and bookmarking it helps.' }); refresh(); };
 
   const pct = store?.usage != null && store?.quota ? Math.min(100, Math.max(1, Math.round((store.usage / store.quota) * 100))) : 0;
@@ -85,6 +94,7 @@ export default function LocalModeCard() {
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => fileRef.current && fileRef.current.click()} disabled={!!busy}><Icon name="upload" size={15} />{busy === 'restore' ? 'Restoring…' : 'Restore backup'}</button>
         <input ref={fileRef} type="file" accept=".nestbackup,application/octet-stream" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; restore(f); }} />
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => setInfo(true)}><Icon name="info" size={15} />How it works</button>
+        {samples > 0 && <button type="button" className="btn btn-ghost btn-sm" onClick={dropSamples} disabled={!!busy}><Icon name="image" size={15} />Remove {samples} sample photos</button>}
         <button type="button" className="btn btn-ghost btn-sm loc-danger" onClick={erase} disabled={!!busy}><Icon name="trash" size={15} />Erase this browser’s copy</button>
       </div>
       {info && <LocalInfoDialog onClose={() => setInfo(false)} />}

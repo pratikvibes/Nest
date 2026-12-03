@@ -32,6 +32,7 @@ If **no environment variable is attached** (none of `AUTH_SECRET`, `PRATIK_PASSW
 - Tap **N** three times on the login page. The box shows `Enter Pass : Nest#2026`; type **`Nest#2026`**.
 - The library is saved in your browser (IndexedDB for data and photo/video files, localStorage for small settings). Everything works the same: events, timeline, lobby, circles, face grouping, favourites, bin, editor, zip download.
 - A notice explains this on the login page, on every page, and in **Settings > Local mode** (storage use, **Back up now**, **Restore backup**, erase).
+- On first use ~540 sample pictures (with events, random days, covers, favourites, circles, people, comments and a few items in the bin) (drawn in the browser) fill the nest; **Settings > Local mode > Remove sample photos** deletes them.
 - Clearing site data erases the nest, and data does not move between browsers: use the backup file.
 - The moment any env variable is set, local mode switches itself off and the normal Neon + Telegram setup takes over.
 - AI editors (Lovable etc.): see [`LOVABLE.md`](LOVABLE.md).
