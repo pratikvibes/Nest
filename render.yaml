@@ -1,0 +1,27 @@
+# Render Blueprint: "New +" > "Blueprint" and point it at this repo, or create a Web Service by hand with the same commands.
+services:
+  - type: web
+    name: nest-memories
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/ping
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: AUTH_SECRET          # signs the login cookie; Render generates it for you
+        generateValue: true
+      - key: PRATIK_PASSWORD
+        sync: false
+      - key: DATABASE_URL         # Neon connection string
+        sync: false
+      - key: TELEGRAM_API_ID
+        sync: false
+      - key: TELEGRAM_API_HASH
+        sync: false
+      - key: TELEGRAM_SESSION     # from `npm run session`
+        sync: false
+      - key: TELEGRAM_CHAT_ID     # the private channel, e.g. -1001234567890
+        sync: false

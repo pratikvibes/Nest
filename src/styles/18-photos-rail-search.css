@@ -1,0 +1,58 @@
+/* =====================================================================
+   All photos: year panel fixed on the right (like the timeline) + search that shrinks to an icon
+   ===================================================================== */
+
+/* ---------- year panel: fixed, vertically centred, same pill as the timeline's ---------- */
+@media (min-width: 701px) {
+  .ap-body, .ap-body.has-rail { grid-template-columns: minmax(0, 1fr); }
+  .ap-rail {
+    position: fixed; z-index: 40; right: 18px; top: 50%; bottom: auto; transform: translateY(-50%);
+    max-height: calc(100dvh - 140px); overflow-y: auto; scrollbar-width: none;
+    gap: 2px; padding: 9px 5px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow-sm);
+  }
+  .ap-rail::-webkit-scrollbar { display: none; }
+  .ap-rail a { padding: 7px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
+  .ap-rail a.on { background: var(--text); color: var(--bg); }
+  [data-theme='dark'] .ap-rail { background: var(--surface); border-color: var(--line); }
+  [data-theme='dark'] .ap-rail a.on { background: var(--terra); color: var(--ink); }
+  .all-photos { padding-right: 44px; } /* room for the panel, so it never sits on the photos */
+}
+@media (min-width: 901px) {
+  .page:has(.selbar) .ap-rail { right: 256px; } /* while selecting, the panel moves left of the actions panel */
+}
+
+/* ---------- search: a card that shrinks to an icon ---------- */
+@keyframes ap-pop { from { opacity: 0; transform: scale(0.88); } }
+.ap-sc-in { animation: ap-pop 0.18s var(--ease, ease-out); }
+.ap-search-ico {
+  position: relative; display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 12px;
+  background: var(--surface-2); color: var(--text); cursor: pointer; transition: background-color 0.15s;
+}
+.ap-search-ico:hover { background: var(--surface-3); }
+.ap-search-ico i { position: absolute; top: 8px; right: 8px; width: 9px; height: 9px; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 2px var(--surface-2); } /* a search is still filtering */
+[data-theme='dark'] .ap-search-ico { background: rgba(255, 255, 255, 0.08); }
+[data-theme='dark'] .ap-search-ico i { box-shadow: 0 0 0 2px #1d1d1d; }
+
+@media (min-width: 701px) {
+  .ap-searchcard.is-collapsed { flex: 0 0 auto; min-width: 0; padding: 5px; }
+}
+/* Phone / tablet (the top navbar is showing): scrolled down, the search becomes a round icon that slides out from UNDER the top navbar
+   and rests just below it (--topbar-h is the navbar's real height, set in Nav). Tap it for a full-width bar in the same spot. */
+@keyframes ap-drop { from { opacity: 0; transform: translateY(calc(-100% - 14px)); } }
+@media (max-width: 900px) {
+  .ap-bar { top: calc(var(--topbar-h, 64px) + 8px); } /* a sticky bar stops under the navbar, never behind it */
+  .ap-searchcard { min-height: 46px; } /* keeps its place, so the page never jumps when the search floats */
+  .ap-searchcard.is-collapsed:not(.is-float) { align-self: flex-end; min-height: 0; }
+  .ap-search-ico { width: 46px; height: 46px; }
+  .ap-searchcard.is-float { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  [data-theme='dark'] .ap-searchcard.is-float { background: none; }
+  .ap-searchcard.is-float .ap-sc-in { position: fixed; z-index: 55; top: calc(var(--topbar-h, 64px) + 10px); right: 12px; animation: ap-drop 0.3s var(--ease, ease-out) both; } /* z-index is under the navbar's (65) */
+  .ap-searchcard.is-float:not(.is-collapsed) .ap-sc-in { left: 12px; }
+  .ap-searchcard.is-float .ap-search-ico { border: 1px solid var(--line); border-radius: 50%; background: var(--surface); box-shadow: var(--shadow-lg); }
+  .ap-searchcard.is-float .ap-search-ico i { box-shadow: 0 0 0 2px var(--surface); }
+  .ap-searchcard.is-float .searchbox { background: var(--surface); box-shadow: 0 0 0 1px var(--line), var(--shadow-lg); }
+  [data-theme='dark'] .ap-searchcard.is-float .ap-search-ico, [data-theme='dark'] .ap-searchcard.is-float .searchbox { background: #121212; }
+}
+/* Favourites: the search sits on the left, not pushed right (there are no filters beside it) */
+.fav-bar .ap-searchcard { margin-left: 0; }
+@media (prefers-reduced-motion: reduce) { .ap-sc-in, .ap-searchcard.is-float .ap-sc-in { animation: none; } }

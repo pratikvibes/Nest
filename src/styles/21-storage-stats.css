@@ -1,0 +1,95 @@
+/* Settings → Storage card */
+.m-storage { grid-column: 1 / -1; }
+.ss-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.ss-head .card-sub { margin-bottom: 14px; }
+.ss-total { text-align: right; flex: none; }
+.ss-total b { display: block; font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.ss-total span { color: var(--muted); font-size: 12.5px; font-weight: 600; }
+
+.ss-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.ss-kpis div { padding: 12px 14px; border-radius: 14px; background: var(--surface-2); min-width: 0; }
+.ss-kpis dt { color: var(--muted); font-size: 12px; font-weight: 600; }
+.ss-kpis dd { margin: 2px 0 0; font-size: 1.25rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ss-kpis dd small { font-size: 12px; font-weight: 600; color: var(--muted); }
+.ss-kpis .warn dd { color: var(--ochre, #b7791f); }
+
+.ss-thumbs { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; padding: 11px 14px; border-radius: 14px; border: 1px solid var(--line); font-size: 13px; line-height: 1.45; color: var(--muted); }
+.ss-thumbs p { margin: 0; }
+.ss-thumbs .icon { flex: none; margin-top: 2px; }
+.ss-thumbs.done .icon { color: var(--sage, #2f855a); }
+.ss-thumbs.todo .icon { color: var(--ochre, #b7791f); }
+
+.ss-h { margin: 22px 0 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.ss-name { font-weight: 600; font-size: 14px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ss-bar { display: block; height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.ss-bar i { display: block; height: 100%; border-radius: inherit; background: var(--terra); transition: width 0.5s var(--ease, ease); }
+.ss-val { text-align: right; display: grid; line-height: 1.2; }
+.ss-val b { font-size: 13.5px; font-weight: 700; }
+.ss-val small { color: var(--muted); font-size: 11.5px; }
+
+/* by person */
+.ss-people { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.ss-people li { padding: 12px 14px; border-radius: 14px; background: var(--surface-2); display: grid; gap: 9px; min-width: 0; }
+.ss-p-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ss-p-top .ss-name { flex: 1; }
+.ss-p-total { font-size: 15px; font-weight: 800; white-space: nowrap; }
+.ss-people .ss-bar { background: var(--surface-3); }
+.ss-p-stats { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
+.ss-p-stats span { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+.ss-p-stats b { color: var(--text); font-weight: 700; }
+.ss-p-stats small { font-size: 11.5px; margin-left: 2px; }
+.ss-p-stats small::before { content: '· '; }
+
+/* by year: pie + legend */
+.ss-year { display: grid; grid-template-columns: minmax(180px, 240px) minmax(0, 1fr); gap: 24px; align-items: center; }
+.ss-pie-wrap { width: 100%; max-width: 240px; aspect-ratio: 1; justify-self: center; }
+.ss-pie { width: 100%; height: 100%; display: block; overflow: visible; }
+.ss-slice { stroke: var(--surface); stroke-width: 0.8; cursor: pointer; transition: opacity 0.2s, transform 0.2s; transform-origin: 50px 50px; }
+.ss-slice:hover { transform: scale(1.03); }
+.ss-slice.dim { opacity: 0.35; }
+.ss-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.ss-legend li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto minmax(78px, auto); align-items: center; gap: 12px; padding: 7px 8px; border-radius: 10px; transition: opacity 0.2s, background 0.2s; }
+.ss-legend li:hover { background: var(--surface-2); }
+.ss-legend li.dim { opacity: 0.45; }
+.ss-sw { width: 12px; height: 12px; border-radius: 4px; display: block; }
+.ss-pct { color: var(--muted); font-size: 12.5px; font-weight: 600; }
+
+@media (max-width: 700px) {
+  .ss-head { flex-direction: column; gap: 0; }
+  .ss-total { text-align: left; margin-bottom: 12px; }
+  .ss-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .ss-kpis div:last-child { grid-column: 1 / -1; }
+  .ss-kpis div { padding: 10px 11px; }
+  .ss-kpis dd { font-size: 1.05rem; }
+  .ss-people { grid-template-columns: 1fr; }
+  .ss-year { grid-template-columns: 1fr; gap: 16px; }
+  .ss-pie-wrap { max-width: 220px; }
+  .ss-legend li { grid-template-columns: 12px minmax(0, 1fr) auto; row-gap: 0; column-gap: 10px; }
+  .ss-legend .ss-pct { display: none; }
+}
+@media (max-width: 380px) {
+  .ss-p-stats { gap: 4px 12px; font-size: 12.5px; }
+}
+
+/* Settings → profile card: 10% smaller on phones (avatar, text, buttons, spacing all scale together). */
+@media (max-width: 640px) {
+  .manage-grid > .m-account2 { zoom: 0.9; }
+}
+
+/* Favourites → starred events: exactly 4 cards per row on PC (phones and tablets keep the automatic fit). */
+@media (min-width: 1024px) {
+  .fav-page .yb-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* Viewer → "Favourited" button: it was a solid red block with a white heart that vanished into it.
+   Now it matches the other action buttons, with a clearly visible red filled heart and a soft red tint. */
+:root .fav-heart.lb-act.on, [data-theme='dark'] .fav-heart.lb-act.on {
+  background: color-mix(in srgb, #ef4444 12%, var(--surface-2));
+  border-color: color-mix(in srgb, #ef4444 40%, var(--line));
+  color: var(--text);
+  box-shadow: none;
+}
+:root .fav-heart.lb-act.on:hover, [data-theme='dark'] .fav-heart.lb-act.on:hover {
+  background: color-mix(in srgb, #ef4444 18%, var(--surface-2));
+}
+:root .fav-heart.lb-act.on .icon, [data-theme='dark'] .fav-heart.lb-act.on .icon { color: #ef4444; opacity: 1; fill: #ef4444; stroke: #ef4444; }

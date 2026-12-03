@@ -1,0 +1,107 @@
+/* =====================================================================
+   Login: only the word NEST. Secret taps open the password box; the bird flies away.
+   ===================================================================== */
+.bg-pattern:has(+ .page-auth) { display: none; }
+.lg { position: relative; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; overflow: hidden; padding: 24px 16px; }
+.lg-pattern {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  opacity: calc(var(--pattern-opacity) * 1.9); filter: var(--pattern-filter);
+}
+.lg-pattern::before {
+  content: ''; position: absolute; inset: -830px -400px; background: url('/bg-pattern.svg') 0 0 / 380px auto repeat;
+  animation: lg-drift 110s linear infinite; will-change: transform;
+}
+/* tile is 380 x 822.8px, so one tile of travel loops with no jump */
+@keyframes lg-drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(380px, 822.8px, 0); } }
+
+.lg-stage { --wf: clamp(4.2rem, 24vw, 15rem); position: relative; z-index: 2; display: grid; justify-items: center; }
+.lg-word {
+  --lgap: clamp(0.1em, 1.2vw, 0.22em);
+  --cut: 52%;                       /* where the cut runs through the word */
+  --shift: 0.15em;                  /* how far each half moves away from the cut (the gap is twice this) */
+  position: relative; display: grid; justify-items: center; align-items: center;
+  font-family: var(--font-display), Georgia, serif; font-weight: 800; line-height: 1;
+  font-size: var(--wf); letter-spacing: 0; color: var(--text); user-select: none; -webkit-user-select: none;
+}
+/* the word is drawn twice on top of each other: the top copy shows only the part above the cut, the bottom copy only the part below it */
+.lg-layer { grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; gap: var(--lgap); transition: transform 1.7s cubic-bezier(.4, 0, .2, 1); }
+.lg-top { clip-path: inset(-20% -10% calc(100% - var(--cut) - 1px) -10%); } /* 1px overlap with the bottom half so no hairline shows at the cut before it opens */
+.lg-bot { clip-path: inset(var(--cut) -10% -20% -10%); }
+/* while the halves are together (and not in the middle of opening or closing): one whole, unclipped copy of the word, so the semi-transparent letters never double up in the overlap (that was a visible seam). `joined` is switched off the moment the word splits and back on only after the halves have closed again. */
+.lg-word.joined .lg-top { clip-path: none; }
+.lg-word.joined .lg-bot { visibility: hidden; }
+.lg-word.split .lg-top { transform: translateY(calc(var(--shift) * -1)); }
+.lg-word.split .lg-bot { transform: translateY(var(--shift)); }
+/* the user's name sits in the gap, in gray */
+.lg-name {
+  position: absolute; left: 50%; top: var(--cut); white-space: nowrap; font-size: 0.17em; font-weight: 700; letter-spacing: 0.32em; padding-left: 0.32em; line-height: 1;
+  text-transform: uppercase; color: var(--muted); opacity: 0; transform: translate(-50%, -50%) scale(0.9); pointer-events: none; transition: opacity 0.45s ease, transform 0.45s ease;
+}
+.lg-word.split .lg-name { opacity: 1; transform: translate(-50%, -50%) scale(1); transition: opacity 0.8s ease 0.4s, transform 0.9s cubic-bezier(.2, .7, .2, 1) 0.4s; }
+.lg-letter {
+  display: inline-block; margin: 0; padding: 0.06em 0.02em; border: 0; background: none; color: inherit; font: inherit; line-height: 1;
+  cursor: default; -webkit-tap-highlight-color: transparent; outline: none;
+  opacity: 0; transform: translateY(0.35em);
+  animation: lg-in 0.9s var(--ease) both; animation-delay: calc(var(--i) * 0.12s + 0.15s);
+  transition: opacity 0.6s var(--ease);
+}
+.lg-letter.gone { opacity: 0.12 !important; }
+@keyframes lg-in { to { opacity: 1; transform: none; } }
+
+.lg-panel {
+  position: absolute; top: calc(100% + clamp(10px, 3vh, 26px) + var(--wf) * 0.22); left: 50%; transform: translateX(-50%);
+  width: min(380px, calc(100vw - 32px)); display: grid; justify-items: center; gap: 10px;
+  animation: lg-panel 0.6s var(--ease) both;
+}
+@keyframes lg-panel { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
+/* closing: the password box slides down and fades before the halves of the word close */
+.lg-panel.out { animation: lg-panel-out 0.45s var(--ease) both; pointer-events: none; }
+@keyframes lg-panel-out { from { opacity: 1; transform: translate(-50%, 0) scale(1); } to { opacity: 0; transform: translate(-50%, 16px) scale(0.96); } }
+.lg-field {
+  position: relative; display: flex; align-items: center; width: 100%; padding: 5px 5px 5px 20px;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 999px; box-shadow: var(--shadow);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.lg-field:focus-within { border-color: var(--text); box-shadow: 0 0 0 3px color-mix(in srgb, var(--text) 12%, transparent); }
+.lg-field input { flex: 1; min-width: 0; border: 0; outline: none; background: none; color: var(--text); font: inherit; font-size: 16px; padding: 10px 0; }
+.lg-field input::placeholder { color: var(--muted); letter-spacing: 0.04em; }
+.lg-eye, .lg-go { display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; }
+.lg-eye { background: none; color: var(--muted); }
+.lg-eye:hover { color: var(--text); background: var(--surface-2); }
+.lg-go { background: var(--terra); color: var(--ink); transition: transform 0.18s var(--ease), opacity 0.18s; }
+.lg-go:hover:not(:disabled) { transform: translateX(2px); }
+.lg-go:disabled { opacity: 0.35; cursor: not-allowed; }
+.lg-spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--ink) 35%, transparent); border-top-color: var(--ink); animation: lg-rot 0.7s linear infinite; }
+@keyframes lg-rot { to { transform: rotate(360deg); } }
+.lg-field.shake { animation: lg-shake 0.42s cubic-bezier(.36, .07, .19, .97) both; }
+@keyframes lg-shake { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(4px); } 30%, 50%, 70% { transform: translateX(-7px); } 40%, 60% { transform: translateX(7px); } }
+.lg-err { min-height: 1.3em; margin: 0; font-size: 13.5px; font-weight: 600; color: var(--text); text-align: center; }
+[data-theme='dark'] .lg-field { background: rgba(255, 255, 255, 0.05); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+
+/* the bird (built in JS) */
+.lg-fly { position: fixed; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
+.fly-bird { position: absolute; left: 0; top: 0; display: block; opacity: 0; will-change: transform, opacity; filter: drop-shadow(0 16px 12px color-mix(in srgb, var(--text) 22%, transparent)); }
+.fly-flap {
+  display: block; width: 100%; height: 100%; background: var(--text); will-change: transform;
+  -webkit-mask: url('/nest-icon.svg') center / contain no-repeat; mask: url('/nest-icon.svg') center / contain no-repeat;
+}
+.fly-ring { position: absolute; border-radius: 50%; border: 2px solid var(--text); transform: translate(-50%, -50%); }
+.fly-feather { position: absolute; width: 7px; height: 18px; border-radius: 80% 20% 80% 20%; background: var(--text); opacity: 0; }
+
+/* secret uploader (E x3) */
+.modal-card.up-card.up-guest { width: min(660px, 100%); height: auto; max-height: min(780px, 92vh); }
+.up-body.up-solo { display: block; flex: 1; min-height: 0; overflow-y: auto; padding: 4px 24px 18px; }
+.up-solo .up-main { padding: 2px 0 6px; overflow: visible; }
+.up-solo .up-files { max-height: none; overflow: visible; }
+.gup-err { margin: 10px 2px 0; font-size: 13.5px; font-weight: 600; color: var(--text); }
+.gup-done { display: grid; justify-items: center; gap: 6px; padding: 38px 10px 30px; text-align: center; }
+.gup-done strong { font-size: 1.15rem; }
+.gup-done span:last-child { color: var(--muted); font-size: 14px; }
+.gup-done-tick { display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 8px; border-radius: 50%; background: var(--terra); color: var(--ink); animation: lg-pop 0.5s cubic-bezier(.3, 1.5, .5, 1) both; }
+@keyframes lg-pop { from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (max-width: 899px) { .up-body.up-solo { padding: 4px 18px 16px; } }
+@media (prefers-reduced-motion: reduce) {
+  .lg-layer, .lg-word.split .lg-name { transition-duration: 0.01s; transition-delay: 0s; }
+  .lg-pattern::before { animation: none; }
+  .lg-letter { animation-duration: 0.01s; animation-delay: 0s; }
+}

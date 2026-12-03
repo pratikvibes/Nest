@@ -1,0 +1,296 @@
+/* =====================================================================
+   Magic Navigation Menu (mobile bottom bar)
+   A solid rounded bar with five equal slots. The open page's icon rides up into a
+   raised circle that slides (with a small spring) to whichever slot you open, and
+   the page name fades in underneath. The circle has a ring in the page colour plus
+   two curved fillets, so it looks cut into the bar. Add memories is a dashed circle.
+   Strictly black / white, so both themes follow the site colours:
+     Light -> black circle + white icon on a white bar
+     Dark  -> white circle + black icon on a near-black bar
+   Loaded last so it overrides the flat docked bar from 09-timeline-pc-bottombar.css.
+   Slots: 1 Home, 2 Timeline, 3 Add (never "active"), 4 Events, 5 Photos.
+   ===================================================================== */
+
+/* ============================ MOBILE BAR ============================== */
+@media (max-width: 900px) {
+  .pill {
+    --mn-h: 64px;      /* bar height */
+    --mn-in: 48px;     /* raised circle */
+    --mn-ring: 5px;    /* ring in the page colour around the circle */
+    --mn-fil: 16px;    /* curved fillets either side of the circle */
+    --mn-pad: 16px;    /* inner left / right padding of the bar */
+    --mn-d: calc(var(--mn-in) + 2 * var(--mn-ring));
+    --mn-spring: cubic-bezier(0.34, 1.35, 0.5, 1);
+
+    position: fixed; z-index: 70;
+    left: 50%; right: auto; bottom: max(14px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    width: min(460px, calc(100% - 24px)); height: var(--mn-h);
+    display: flex; align-items: stretch; gap: 0;
+    padding: 0 var(--mn-pad);
+    background: var(--surface);
+    border: 0; border-radius: 22px;
+    box-shadow: 0 0 0 1px var(--line), 0 16px 30px -14px rgba(0, 0, 0, 0.45);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    overflow: visible;
+  }
+  [data-theme='dark'] .pill {
+    background: var(--surface); border: 0;
+    box-shadow: 0 0 0 1px var(--line-strong), 0 16px 30px -14px rgba(0, 0, 0, 0.85);
+  }
+
+  /* kill the slanted tabs / top line from earlier sheets */
+  .pill::before, .pill-item::before, .pill-item:not(.pill-add)::before,
+  .pill-item.is-active::after { display: none !important; content: none; }
+
+  /* ---- the sliding circle (one slot wide; the circle is painted in its middle) ---- */
+  .magic-active {
+    position: absolute; z-index: 0; pointer-events: none;
+    left: var(--mn-pad); top: calc(var(--mn-d) / -2);
+    width: calc((100% - 2 * var(--mn-pad)) / 5); height: var(--mn-d);
+    background: radial-gradient(circle at 50% 50%,
+      var(--text) 0 calc(var(--mn-in) / 2 - 0.5px),
+      var(--bg) calc(var(--mn-in) / 2 + 0.5px) calc(var(--mn-d) / 2 - 0.5px),
+      transparent calc(var(--mn-d) / 2 + 0.5px));
+    border-radius: 0;
+    opacity: 0; transform: translateX(0);
+    transition: transform 0.5s var(--mn-spring), opacity 0.25s var(--ease);
+  }
+  /* the two curved fillets that make the circle look cut into the bar */
+  .magic-active::before, .magic-active::after {
+    content: ''; position: absolute; top: 50%;
+    width: var(--mn-fil); height: var(--mn-fil); background: transparent;
+  }
+  .magic-active::before {
+    left: calc(50% - var(--mn-d) / 2 - var(--mn-fil) - 2px);
+    border-top-right-radius: var(--mn-fil);
+    box-shadow: 1px calc(var(--mn-fil) / -2) 0 0 var(--bg);
+  }
+  .magic-active::after {
+    left: calc(50% + var(--mn-d) / 2 + 2px);
+    border-top-left-radius: var(--mn-fil);
+    box-shadow: -1px calc(var(--mn-fil) / -2) 0 0 var(--bg);
+  }
+  .pill[data-active='home'] .magic-active     { transform: translateX(0);    opacity: 1; }
+  .pill[data-active='timeline'] .magic-active { transform: translateX(100%); opacity: 1; }
+  .pill[data-active='events'] .magic-active   { transform: translateX(300%); opacity: 1; }
+  .pill[data-active='photos'] .magic-active   { transform: translateX(400%); opacity: 1; }
+  .pill[data-active='none'] .magic-active     { opacity: 0; }
+
+  /* ---- slots ---- */
+  .pill-item {
+    position: relative; z-index: 1;
+    flex: 1 1 0; min-width: 0; min-height: 0; padding: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border: 0; border-radius: 0; background: none; transform: none;
+    color: var(--muted); font-size: 10.5px; font-weight: 700; letter-spacing: 0.01em;
+    text-decoration: none; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pill .pill-item .icon {
+    width: 22px; height: 22px; color: var(--muted);
+    transition: transform 0.5s var(--mn-spring), color 0.3s var(--ease);
+  }
+  .pill .pill-item:not(.is-active):not(.pill-add):active .icon { transform: scale(0.86); }
+
+  /* page name: hidden until the slot is open, then fades up under the circle */
+  .pill .pill-item:not(.pill-add) span {
+    position: absolute; left: 0; right: 0; bottom: 8px; max-width: 100%;
+    text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    color: var(--text); font-weight: 700;
+    opacity: 0; transform: translateY(12px); pointer-events: none;
+    transition: opacity 0.25s var(--ease), transform 0.4s var(--ease);
+  }
+
+  /* OPEN PAGE: icon rides up into the circle (centre of the circle = top edge of the bar) */
+  .pill .pill-item.is-active { color: var(--text); transform: none; }
+  .pill .pill-item.is-active .icon { transform: translateY(calc(var(--mn-h) / -2)); }
+  .pill .pill-item.is-active:not(.pill-add) span { opacity: 1; transform: none; transition-delay: 0.18s; }
+  /* icon colour on the circle (beats the !important colours in 09) */
+  .pill .pill-item.is-active .icon, .pill .pill-item.is-active .icon svg { color: var(--ink) !important; }
+  .pill .pill-item.is-active .icon [stroke]:not([stroke='none']) { stroke: var(--ink) !important; }
+  .pill .pill-item.is-active .icon [fill]:not([fill='none']) { fill: var(--ink) !important; }
+
+  .pill .pill-item:focus-visible { outline: 2px solid var(--text); outline-offset: -4px; border-radius: 16px; }
+
+  /* ---- Add memories: dashed circle, fills solid while pressed ---- */
+  .pill .pill-add { background: none; }
+  .pill .pill-add .pill-add-dot {
+    width: 34px; height: 34px; margin: 0; padding: 0;
+    display: grid; place-items: center; border-radius: 50%;
+    border: 1.6px dashed var(--muted); background: transparent; color: var(--muted); box-shadow: none;
+    transition: background-color 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.3s var(--mn-spring);
+  }
+  .pill .pill-add .icon { width: 18px; height: 18px; color: inherit; }
+  .pill .pill-add:active .pill-add-dot { background: var(--text); color: var(--ink); border-color: var(--text); transform: scale(0.92); }
+  .pill .pill-add:focus-visible { outline: none; }
+  .pill .pill-add:focus-visible .pill-add-dot { outline: 2px solid var(--text); outline-offset: 2px; }
+
+  /* keep page content clear of the bar and its raised circle */
+  .page { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 380px) {
+  .pill { --mn-h: 60px; --mn-in: 44px; --mn-ring: 5px; --mn-fil: 12px; --mn-pad: 12px; }
+  .pill .pill-item:not(.pill-add) span { font-size: 9.5px; bottom: 6px; }
+  .pill .pill-add .pill-add-dot { width: 32px; height: 32px; }
+}
+@media (max-width: 900px) and (max-height: 480px) and (orientation: landscape) {
+  .pill { --mn-h: 52px; --mn-in: 38px; --mn-ring: 4px; --mn-fil: 12px; }
+  .pill .pill-item:not(.pill-add) span { display: none; }
+  .pill .pill-add .pill-add-dot { width: 30px; height: 30px; }
+}
+
+/* ======================== PC: SIDEBAR BUTTONS ============================
+   Theme-aware, strictly black / white:
+     Light theme -> black (var(--text)) fill, white text
+     Dark theme  -> white (var(--text)) fill, black text
+
+   1. "Add memories" = same dashed-border button as the Timeline "New circle"
+      (.cpc-new): dashed outline + transparent at rest, SOLID black/white fill
+      only on hover.
+   2. Page links (Home, Timeline, Events ...): transparent at rest, a soft
+      translucent black/white wash on hover (not a full fill), and the
+      SELECTED page is a solid black/white pill (no dotted border).
+   Selectors are prefixed with .sidebar so they win over the older
+   [data-theme='dark'] .sb-add / .sb-item.is-active rules in 05 / 07.
+   ========================================================================= */
+@media (min-width: 901px) {
+  /* third box: Add memories, Favourites, Settings stacked one under the other */
+  .sidebar .sb-profile { grid-template-columns: minmax(0, 1fr); }
+
+  /* ---------- Add memories: dashed, fills only on hover ---------- */
+  .sidebar .sb-profile .sb-add {
+    border: 1.5px dashed var(--line-strong);
+    background: transparent; color: var(--muted);
+    box-shadow: none;
+    transition: background-color 0.16s var(--ease), color 0.16s var(--ease), border-color 0.16s var(--ease), transform 0.12s var(--ease);
+  }
+  .sidebar .sb-profile .sb-add .icon { color: var(--muted); transition: color 0.16s var(--ease); }
+  .sidebar .sb-profile .sb-add:hover {
+    background: var(--text); color: var(--ink); border-color: var(--text);
+  }
+  .sidebar .sb-profile .sb-add:hover .icon { color: var(--ink); }
+  .sidebar .sb-profile .sb-add:active { transform: scale(0.98); }
+  .sidebar .sb-profile .sb-add:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+  /* ---------- Page links: transparent -> translucent hover -> solid selected ---------- */
+  .sidebar .sb-card .sb-item:not(.sb-add) {
+    border: 0;
+    background: transparent; color: var(--muted);
+    box-shadow: none;
+    transition: background-color 0.16s var(--ease), color 0.16s var(--ease), transform 0.12s var(--ease);
+  }
+  .sidebar .sb-card .sb-item:not(.sb-add) .icon { color: var(--muted); transition: color 0.16s var(--ease); }
+
+  /* hover: translucent wash of the text colour (black in light theme, white in dark theme) */
+  .sidebar .sb-card .sb-item:not(.sb-add):hover {
+    background: color-mix(in srgb, var(--text) 10%, transparent);
+    color: var(--text);
+  }
+  .sidebar .sb-card .sb-item:not(.sb-add):hover .icon { color: var(--text); }
+  .sidebar .sb-card .sb-item:not(.sb-add):active { transform: scale(0.98); }
+  .sidebar .sb-card .sb-item:not(.sb-add):focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+  /* selected page: solid black (light) / white (dark) pill, no dotted border */
+  .sidebar .sb-card .sb-item.is-active:not(.sb-add),
+  .sidebar .sb-card .sb-item.is-active:not(.sb-add):hover {
+    background: var(--text); color: var(--ink); border: 0; font-weight: 700;
+  }
+  .sidebar .sb-card .sb-item.is-active:not(.sb-add) .icon,
+  .sidebar .sb-card .sb-item.is-active:not(.sb-add):hover .icon { color: var(--ink); }
+
+  /* Lobby count badge stays readable on the solid selected pill */
+  .sidebar .sb-card .sb-item.is-active .sb-badge { background: var(--ink); color: var(--text); }
+}
+
+/* ============================ ACCESSIBILITY ============================ */
+@media (prefers-reduced-motion: reduce) {
+  .pill .pill-item .icon, .pill .pill-item:not(.pill-add) span, .magic-active, .pill .pill-add .pill-add-dot,
+  .pill[data-active] .magic-active {
+    transition-duration: 0.001ms !important;
+  }
+}
+/* ======================= PC SIDEBAR: ALWAYS FITS, NEVER SCROLLS =======================
+   Four boxes (account, browse, library, add / favourites / settings). Their sizes follow the window height, so on a short
+   screen everything gets a little tighter instead of the sidebar needing a scroll bar. On a tall screen it keeps the full size. */
+@media (min-width: 901px) {
+  .sidebar {
+    top: clamp(10px, 2.2vh, 22px); bottom: clamp(10px, 2.2vh, 22px);
+    justify-content: flex-start; /* boxes sit together instead of being spread over the whole height */
+    gap: clamp(5px, 0.9vh, 8px);
+    overflow: visible;
+  }
+  .sidebar .sb-card { padding: clamp(4px, 0.9vh, 8px); }
+  .sidebar .sb-top { padding: 0; }
+  .sidebar .sb-top { flex: none; }
+  /* the three link boxes share all the height that is left, and their items are spread evenly inside, so the sidebar always reaches the bottom */
+  .sidebar .sb-nav, .sidebar .sb-profile { flex: 1 1 auto; gap: clamp(2px, 0.6vh, 5px); grid-auto-rows: 1fr; align-items: center; align-content: stretch; }
+  .sidebar .sb-item { min-height: clamp(40px, 6.6vh, 62px); padding-top: clamp(6px, 1.3vh, 13px); padding-bottom: clamp(6px, 1.3vh, 13px); }
+  .sidebar .sb-top .sb-brand { padding-top: clamp(8px, 1.8vh, 14px); padding-bottom: clamp(6px, 1.4vh, 12px); }
+  .sidebar .sb-brand .logo { width: clamp(30px, 4.6vh, 38px); height: clamp(30px, 4.6vh, 38px); }
+}
+/* ===== Sidebar: floating cards, with a sliding highlight pill (follows hover, rests on the current page) ===== */
+@media (min-width: 901px) {
+  .sidebar .sb-slide {
+    position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 0; pointer-events: none; opacity: 0;
+    border-radius: 14px; background: var(--text);
+    transition: transform 0.3s cubic-bezier(0.3, 1.25, 0.5, 1), width 0.3s var(--ease), height 0.3s var(--ease), opacity 0.2s var(--ease);
+  }
+  .sidebar .sb-card .sb-item:not(.sb-add) { position: relative; z-index: 1; }
+  /* items are plain text; the pill behind the hovered / current one does the highlighting */
+  .sidebar .sb-card .sb-item:not(.sb-add):hover,
+  .sidebar .sb-card .sb-item.is-active:not(.sb-add),
+  .sidebar .sb-card .sb-item.is-active:not(.sb-add):hover { background: transparent; }
+  .sidebar .sb-card .sb-item.is-active:not(.sb-add) { color: var(--muted); font-weight: 600; }
+  .sidebar .sb-card .sb-item.is-active:not(.sb-add) .icon { color: var(--muted); }
+  .sidebar .sb-card .sb-item:not(.sb-add):hover { color: var(--muted); }
+  .sidebar .sb-card .sb-item:not(.sb-add):hover .icon { color: var(--muted); }
+  .sidebar .sb-card .sb-item.hot:not(.sb-add),
+  .sidebar .sb-card .sb-item.hot:not(.sb-add):hover { color: var(--ink); font-weight: 700; }
+  .sidebar .sb-card .sb-item.hot:not(.sb-add) .icon { color: var(--ink); }
+  .sidebar .sb-card .sb-item.hot .sb-badge, .sidebar .sb-card .sb-item.is-active .sb-badge { background: var(--ink); color: var(--text); }
+  .sidebar .sb-card .sb-item:not(.hot) .sb-badge { background: var(--terra); color: var(--ink); } /* --ink is white on light, black on dark, so the count is always readable */
+}
+@media (prefers-reduced-motion: reduce) { .sidebar .sb-slide { transition-duration: 0.001ms !important; } }
+
+/* dark theme: the frosted blur turned every box into its own layer and hid the sliding pill behind it, so the sidebar boxes use a plain translucent fill instead */
+@media (min-width: 901px) {
+  [data-theme='dark'] .sidebar .sb-card { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(145deg, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.45) 60%), rgba(10, 10, 10, 0.88); }
+}
+
+/* ---------- PC sidebar: Recently deleted (trash icon right of Settings) + red hover on it and on Sign out ---------- */
+@media (min-width: 901px) {
+  .sidebar { --sb-red: #d93025; --sb-red-wash: color-mix(in srgb, #d93025 12%, transparent); }
+  [data-theme='dark'] .sidebar { --sb-red: #ff6b5e; --sb-red-wash: color-mix(in srgb, #ff6b5e 16%, transparent); }
+
+  .sidebar .sb-row { display: flex; align-items: center; gap: 4px; min-width: 0; }
+  .sidebar .sb-row .sb-item { flex: 1 1 auto; width: auto; min-width: 0; }
+  .sidebar .sb-trash {
+    position: relative; z-index: 1; flex: none; display: inline-grid; place-items: center; width: 34px; height: 34px;
+    border-radius: 10px; color: var(--muted); text-decoration: none; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 0.16s, background-color 0.16s, transform 0.16s var(--ease);
+  }
+  .sidebar .sb-trash .icon { color: inherit; }
+  .sidebar .sb-trash:hover, .sidebar .sb-trash:focus-visible, .sidebar .sb-trash.is-active { color: var(--sb-red); background: var(--sb-red-wash); }
+  .sidebar .sb-trash:active { transform: scale(0.88); }
+  .sidebar .sb-trash:focus-visible { outline: 2px solid var(--sb-red); outline-offset: 1px; }
+
+  /* Sign out: red on hover too */
+  .sidebar .sb-userrow .sb-out { border-radius: 10px; transition: color 0.16s, background-color 0.16s, transform 0.16s var(--ease); }
+  .sidebar .sb-userrow .sb-out:hover, .sidebar .sb-userrow .sb-out:focus-visible { color: var(--sb-red); background: var(--sb-red-wash); }
+  .sidebar .sb-userrow .sb-out:active { transform: scale(0.88); }
+}
+/* ---------- Recently deleted: small count on the trash icon (PC sidebar). Resting: site theme (black on light, white on dark, like the Lobby badge); hover / current page: red like the icon. ---------- */
+@media (min-width: 901px) {
+  .sidebar .sb-trash-count {
+    position: absolute; top: 1px; right: 1px; min-width: 13px; height: 13px; padding: 0 3px; box-sizing: border-box;
+    border-radius: 999px; background: var(--terra); color: var(--ink); font-size: 8.5px; font-weight: 800; line-height: 13px; text-align: center;
+    pointer-events: none; box-shadow: 0 0 0 1.5px var(--surface, var(--bg));
+    transition: background-color 0.16s, color 0.16s;
+  }
+  [data-theme='dark'] .sidebar .sb-trash-count { box-shadow: 0 0 0 1.5px #0a0a0a; }
+  .sidebar .sb-trash:hover .sb-trash-count, .sidebar .sb-trash:focus-visible .sb-trash-count, .sidebar .sb-trash.is-active .sb-trash-count { background: var(--sb-red); color: #fff; }
+  [data-theme='dark'] .sidebar .sb-trash:hover .sb-trash-count, [data-theme='dark'] .sidebar .sb-trash:focus-visible .sb-trash-count, [data-theme='dark'] .sidebar .sb-trash.is-active .sb-trash-count { color: #1a0604; }
+}

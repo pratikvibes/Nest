@@ -1,0 +1,66 @@
+/* =====================================================================
+   "Show in circles" dropdown (upload / move / edit dialogs) + circle chips in the photo viewer.
+   Reuses the circle filter look from 17-circles-filter.css so it matches every page.
+   ===================================================================== */
+.cpick .cpick-head { margin-bottom: 9px; }
+/* closed: a small button that sizes to its content, exactly like the circle dropdown on the Timeline */
+.cpick { display: block; }
+.cpick .cpick-btn { width: auto; max-width: 100%; }
+.cpick .cpick-btn strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cpick-stack { display: inline-flex; align-items: center; }
+.cpick-stack > * { box-shadow: 0 0 0 2px var(--surface-2); }
+.cpick-stack > * + * { margin-left: -7px; }
+.cpick-stack .cf-dot { width: 15px; height: 15px; margin: 0 0 0 -5px; }
+.cpick-stack .cf-dot:first-child { margin-left: 0; }
+.cpick-stack .cf-av { width: 24px; height: 24px; margin-left: -7px; }
+.cpick-stack .cf-av:first-child { margin-left: 0; }
+
+/* the panel opens in place (never clipped by the dialog) instead of floating */
+.cpick .cf-panel.cpick-panel {
+  position: static; width: 100%; max-height: none; margin-top: 8px; overflow: visible;
+  transform-origin: top center;
+}
+.cpick .cpick-all { cursor: default; }
+.cpick .cpick-all:hover { background: var(--surface-3); }
+[data-theme='dark'] .cpick .cpick-all:hover { background: rgba(255, 255, 255, 0.12); }
+.cpick .cpick-all .icon { flex: none; }
+.cpick .cpick-opt { transition: background-color 0.15s, border-color 0.15s, transform 0.2s var(--ease); }
+.cpick .cpick-opt:active:not(:disabled) { transform: scale(0.97); }
+.cpick .cpick-opt:disabled { cursor: default; opacity: 0.9; }
+.cpick .cpick-opt.mixed { border-style: dashed; border-color: var(--c, var(--line-strong)); }
+.cpick .cpick-ck { flex: none; display: grid; place-items: center; width: 22px; height: 18px; color: var(--text); animation: cpick-pop 0.35s cubic-bezier(0.34, 1.45, 0.5, 1); }
+.cpick .cf-chip.on .cf-dot { box-shadow: 0 0 0 2px var(--surface-3); }
+@keyframes cpick-pop { from { transform: scale(0); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .cpick .cpick-ck { animation: none; } }
+
+/* photo viewer side panel: circle chips show the circle's picture or colour, like everywhere else */
+.chip.lb-circle { gap: 7px; }
+.chip.lb-circle .cf-dot { width: 10px; height: 10px; margin: 0; }
+.chip.lb-circle .cf-av { width: 20px; height: 20px; margin: -2px 0 -2px -4px; padding: 1.5px; }
+
+/* =====================================================================
+   "Starred" / "Favourited" text buttons (event page, etc.)
+   16-favourites-search-otd.css resets .fav-star / .fav-heart to padding 0 and no border, and that
+   reset also hit the ones used as full buttons (class "btn btn-ghost"), so they lost their box.
+   Put the button box back so they match "Open gallery" and the "..." button.
+   ===================================================================== */
+.fav-star.btn, .fav-heart.btn {
+  min-height: 46px; padding: 11px 20px; border: 1px solid var(--line-strong); border-radius: 999px;
+  background: var(--surface); box-shadow: var(--shadow-sm);
+  font-family: var(--font-body), sans-serif; font-size: 14.5px; font-weight: 600; line-height: 1.1; letter-spacing: 0.005em;
+  transition: transform 0.18s var(--ease), background-color 0.18s, border-color 0.18s, box-shadow 0.18s;
+}
+.fav-star.btn:hover, .fav-heart.btn:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+.fav-star.btn:active, .fav-heart.btn:active { transform: translateY(0); box-shadow: var(--shadow-sm); }
+.fav-heart.btn.on { border-color: color-mix(in srgb, #ef4444 55%, var(--line-strong)); background: color-mix(in srgb, #ef4444 12%, var(--surface)); }
+
+/* Starred button: "star badge" style. A round badge holds the star; it turns gold with a white star when starred. */
+.fav-star.btn { padding: 0 20px 0 8px; gap: 10px; }
+.fav-star.btn .fav-badge {
+  display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--surface-3); color: var(--muted);
+  transition: background-color 0.3s var(--ease), color 0.3s var(--ease), transform 0.35s cubic-bezier(0.34, 1.45, 0.5, 1);
+}
+.fav-star.btn:hover .fav-badge { transform: scale(1.12) rotate(-10deg); }
+.fav-star.btn.on .fav-badge { background: #f7bd22; color: #ffffff; }
+@media (prefers-reduced-motion: reduce) { .fav-star.btn .fav-badge { transition-duration: 0.001ms; } }
